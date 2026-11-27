@@ -1,0 +1,54 @@
+/* Free-coins window shared by the lobby and every game (uses tokens from arcade/base.css). */
+.wl-modal { width: min(400px, 94vw); max-height: 92dvh; padding: 24px; border-radius: 20px; text-align: center; background: var(--surface, #12151c); color: var(--text, #eef1f7); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.wl-modal[open] { animation: pop-in 0.22s ease-out both; }
+.wl-modal::backdrop { background: rgba(5, 6, 10, 0.72); }
+.wl-form { position: relative; }
+.wl-x { position: absolute; right: -8px; top: -8px; width: 34px; height: 34px; border-radius: 10px; border: 0; background: var(--surface-3, #202533); color: inherit; cursor: pointer; font: inherit; }
+.wl-icon { font-size: 38px; }
+.wl-modal h2 { margin: 6px 0 4px; font-size: 20px; }
+.wl-note { margin: 0 0 14px; font-size: 13px; color: var(--muted, #8a93a8); line-height: 1.45; }
+.wl-balance { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2, #181c25); font-size: 13px; color: var(--muted, #8a93a8); }
+.wl-balance b { color: var(--text, #eef1f7); font-size: 17px; font-variant-numeric: tabular-nums; }
+.wl-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.wl-amounts button, .wl-btn { font: inherit; color: inherit; cursor: pointer; }
+.wl-amounts button { min-height: 44px; border-radius: 12px; border: 0; font-weight: 700; background: var(--surface-2, #181c25); font-variant-numeric: tabular-nums; }
+.wl-amounts button:hover { background: var(--surface-3, #202533); }
+.wl-amounts button[aria-pressed="true"] { background: var(--ok, #22c55e); color: #04130a; }
+.wl-custom { display: block; text-align: left; font-size: 12px; color: var(--muted, #8a93a8); margin-bottom: 12px; }
+.wl-custom input { display: block; width: 100%; margin-top: 6px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 0; background: var(--surface-2, #181c25); color: var(--text, #eef1f7); font-size: 17px; font-weight: 700; }
+.wl-error { margin: 0 0 12px; color: var(--danger, #f87171); font-weight: 600; font-size: 14px; }
+.wl-actions { display: flex; gap: 10px; }
+.wl-btn { flex: 1; min-height: 46px; border-radius: 12px; font-weight: 700; font-size: 15px; border: 0; }
+.wl-btn.ghost { background: var(--surface-3, #202533); }
+.wl-btn.primary { background: var(--ok, #22c55e); color: #04130a; }
+.wl-history { margin-top: 16px; text-align: left; }
+.wl-history-title { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted, #8a93a8); margin-bottom: 4px; }
+.wl-history ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.wl-history li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.07)); color: #c7cdda; }
+.wl-history li.empty { color: var(--muted, #8a93a8); }
+@media (max-width: 340px) { .wl-amounts { grid-template-columns: repeat(2, 1fr); } }
+
+/* rewarded ad option */
+.wl-ad { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.wl-ad-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; color: #fff; background: var(--accent, #7c5cff); cursor: pointer; }
+.wl-ad-btn b { color: #fff3c4; }
+.wl-ad-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.wl-ad-info { font-size: 12px; color: var(--muted, #8a93a8); }
+.wl-or { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted, #8a93a8); }
+.wl-or::before, .wl-or::after { content: ""; flex: 1; height: 1px; background: var(--line, rgba(255, 255, 255, 0.07)); }
+
+/* demo ad window (arcade/ads.js) */
+.ad-modal { width: min(440px, 94vw); padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #000; color: #fff; font-family: inherit; }
+.ad-modal::backdrop { background: rgba(0, 0, 0, 0.85); }
+.ad-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #111; font-size: 13px; }
+.ad-tag { padding: 2px 8px; border-radius: 6px; background: #f5b941; color: #1a1200; font-weight: 800; font-size: 11px; }
+.ad-timer { flex: 1; color: #c7cdda; }
+.ad-close { width: 30px; height: 30px; border: 0; border-radius: 8px; background: #2a2f3d; color: #fff; cursor: pointer; }
+.ad-body { padding: 34px 24px; text-align: center; background: repeating-linear-gradient(45deg, #15181f 0 14px, #1a1e27 14px 28px); }
+.ad-icon { font-size: 46px; }
+.ad-body h2 { margin: 8px 0 6px; font-size: 20px; }
+.ad-body p { margin: 0 auto 16px; max-width: 320px; color: #c7cdda; font-size: 13px; line-height: 1.5; }
+.ad-bar { height: 6px; border-radius: 99px; background: #2a2f3d; overflow: hidden; }
+.ad-bar i { display: block; height: 100%; width: 0; background: #f5b941; transition: width 0.2s linear; }
+.ad-foot { margin: 0; padding: 12px; background: #111; text-align: center; font-size: 13px; color: #c7cdda; }
+.ad-skip { margin-left: 8px; padding: 4px 10px; border: 0; border-radius: 8px; background: #2a2f3d; color: #c7cdda; font: inherit; font-size: 12px; cursor: pointer; }

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Comet Hi-Lo — Nebula Arcade</title>
+  <link rel="stylesheet" href="arcade/base.css?v=2" />
+  <link rel="stylesheet" href="wallet.css?v=8" />
+  <link rel="stylesheet" href="arcade/mini.css?v=2" />
+  <style>
+    .table { display: grid; place-items: center; gap: 18px; padding: clamp(18px, 4vw, 36px); border-radius: 20px; background: var(--surface); }
+    .round-info { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .pill { padding: 8px 14px; border-radius: 12px; background: var(--surface-2); text-align: center; min-width: 110px; }
+    .pill span { display: block; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+    .pill b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .pill.hot b { color: var(--win); }
+    .card-slot { perspective: 900px; width: clamp(130px, 30vw, 190px); aspect-ratio: 5 / 7; }
+    .pcard { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
+    .pcard.flip { transform: rotateY(180deg); }
+    .face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; display: grid; place-items: center; }
+    .front { background: #f4f6fb; color: #111827; box-shadow: var(--shadow); }
+    .front.red { color: #dc2626; }
+    .front .big { font-size: clamp(54px, 12vw, 84px); font-weight: 800; line-height: 1; }
+    .front .corner { position: absolute; font-weight: 800; font-size: clamp(14px, 3vw, 20px); line-height: 1; text-align: center; }
+    .front .tl { left: 10px; top: 10px; } .front .br { right: 10px; bottom: 10px; transform: rotate(180deg); }
+    .face-back { transform: rotateY(180deg); background: var(--accent); font-size: 48px; }
+    .trail { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 34px; }
+    .mini { display: grid; place-items: center; width: 30px; height: 40px; border-radius: 6px; background: #e5e9f2; color: #111827; font-weight: 800; font-size: 13px; }
+    .mini.red { color: #dc2626; }
+    .mini.lose { box-shadow: 0 0 0 2px var(--danger); }
+    .guesses { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .guess { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; border: 0; border-radius: 14px; background: var(--surface-2); font-weight: 800; font-size: 15px; }
+    .guess:hover:not(:disabled) { background: var(--surface-3); }
+    .guess small { font-weight: 600; font-size: 12px; color: var(--muted); }
+    .guess b { color: var(--win); font-size: 14px; }
+    .cashout { background: var(--ok); color: #04130a; }
+    .shake { animation: shake 0.4s; }
+    @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="stage">
+      <div class="table">
+        <div class="round-info">
+          <div class="pill"><span>Round</span><b id="mult">×1.00</b></div>
+          <div class="pill hot"><span>Cash out</span><b id="potential">0.00</b></div>
+        </div>
+        <div class="card-slot"><div id="pcard" class="pcard flip"><div id="front" class="face front"></div><div class="face face-back">☄️</div></div></div>
+        <div id="trail" class="trail" aria-label="Cards this round"></div>
+      </div>
+      <div id="message" class="message" aria-live="polite">Press Start, then guess if the next card is higher or lower.</div>
+    </section>
+    <aside class="panel">
+      <div class="readout full">
+        <div class="stat"><span>Last win</span><b id="last-win">0.00</b></div>
+        <div class="stat"><span>Bet</span><div class="stepper"><button id="bet-down" type="button" aria-label="Lower bet">−</button><b id="bet">1.00</b><button id="bet-up" type="button" aria-label="Raise bet">+</button></div></div>
+      </div>
+      <div class="guesses full">
+        <button id="hi" class="guess" type="button" disabled>⬆ Higher or same<small id="hi-odds">—</small><b id="hi-pay"></b></button>
+        <button id="lo" class="guess" type="button" disabled>⬇ Lower or same<small id="lo-odds">—</small><b id="lo-pay"></b></button>
+      </div>
+      <button id="start" class="go full" type="button">Start</button>
+      <div class="row2 full">
+        <button id="skip" class="btn-secondary" type="button" disabled>Skip card</button>
+        <button id="best" class="btn-secondary" type="button" disabled title="Your best round">Best ×1</button>
+      </div>
+    </aside>
+  </main>
+  <script src="arcade/ads.js?v=1"></script>
+  <script src="wallet.js?v=8"></script>
+  <script src="arcade/gate.js?v=1"></script>
+  <script src="games/hilo.js?v=1"></script>
+  <script src="arcade/sound.js?v=1"></script>
+  <script src="arcade/common.js?v=2"></script>
+  <script src="arcade/hilo-ui.js?v=2"></script>
+</body>
+</html>

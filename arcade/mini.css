@@ -1,0 +1,44 @@
+/* Layout shared by the non-slot arcade games (Plinko, Hi-Lo). */
+.layout { width: min(1200px, 100%); margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-left)); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.stage { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--surface); position: sticky; top: 72px; }
+.field > span, .label { display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.readout { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.readout .stat { padding: 10px 12px; border-radius: 14px; background: var(--surface-2); min-width: 0; }
+.readout .stat > span { display: block; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.readout .stat > b { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--win); }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.stepper b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.stepper button { width: 32px; height: 32px; border-radius: 9px; border: 0; background: var(--surface-3); font-size: 18px; font-weight: 700; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+.seg button { min-height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+.go { height: 60px; border-radius: 16px; border: 0; background: var(--accent); color: #fff; font-size: 19px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; transition: transform 0.08s, filter 0.15s; }
+.go:hover:not(:disabled) { filter: brightness(1.08); }
+.go:active:not(:disabled) { transform: scale(0.98); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.message { min-height: 22px; text-align: center; color: var(--muted); font-size: 14px; }
+.message b { color: var(--win); }
+.recent { display: flex; gap: 6px; flex-wrap: wrap; min-height: 28px; }
+.recent span { padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; }
+.recent span.w { background: color-mix(in srgb, var(--win) 22%, var(--surface-2)); color: var(--win); }
+
+@media (max-width: 719px), (max-aspect-ratio: 1/1) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; display: grid; grid-template-columns: 1fr 1fr; }
+  .panel > .full { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .layout { padding: 10px; gap: 10px; }
+  .topbar { flex-wrap: wrap; }
+  .tools { order: 3; width: 100%; justify-content: space-between; }
+  .tools .icon-btn { flex: 1; }
+  .panel { padding: 12px; gap: 10px; }
+  .go { height: 54px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); padding: 8px; }
+  .panel { position: static; display: flex; padding: 10px; gap: 8px; }
+  .go { height: 46px; }
+  .fine { display: none; }
+}
