@@ -30,7 +30,7 @@
         <button id="btn-music" class="icon-btn" type="button"></button>
       </div>
       <div class="coins"><span class="coins-label">Coins</span><b id="balance">0.00</b>
-        <button id="btn-deposit" class="coins-add" type="button" aria-label="Add free coins" title="Add free coins">+</button></div>`;
+        <button id="btn-deposit" class="coins-add" type="button" aria-label="Get more coins" title="Get more coins">+</button></div>`;
     document.body.prepend(header);
     document.body.insertAdjacentHTML('beforeend', `
       <p class="fine">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</p>
@@ -57,7 +57,7 @@
     $('btn-deposit').addEventListener('click', async () => { const v = await Wallet.openDeposit(); if (v) sample('coins', { maxDur: 1.5 }); });
     async function needCoins(amount) {
       if (Wallet.balance() >= amount) return true;
-      await Wallet.openDeposit(`You need ${fmt(amount)} coins for that, but you have ${fmt(Wallet.balance())}. Add free coins to keep playing.`);
+      await Wallet.openDeposit(`You need ${fmt(amount)} coins for that, but you have ${fmt(Wallet.balance())}. Watch an ad for more coins.`, amount);
       return Wallet.balance() >= amount;
     }
 
@@ -74,7 +74,7 @@
     $('btn-rules').addEventListener('click', () => {
       $('rules-body').innerHTML = `<h2>${esc(opt.name)} — Rules</h2>${opt.rules()}
         <h3>Good to know</h3><ul><li>This game is for entertainment only. Coins are free and have no cash value; nothing can be bought or cashed out.</li>
-        <li>Tap <b>+</b> next to your coins for more free coins. Your coins, settings and history are saved in this browser.</li></ul>`;
+        <li>Everyone starts with 10,000 free coins. When you run low, tap <b>+</b> next to your coins to watch an ad for more. Your coins, settings and history are saved in this browser.</li></ul>`;
       $('rules').showModal();
     });
 

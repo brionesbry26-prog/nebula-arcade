@@ -30,7 +30,7 @@ Then open http://localhost:8765 (the lobby).
 
 - `index.html`, `lobby.js`, `lobby.css` — lobby, with a one-time "entertainment only" notice.
 - `arcade/base.css` — shared design tokens and components (top bar, buttons, dialogs, cards).
-- `wallet.js`, `wallet.css` — one free-coin wallet shared by every page (localStorage, synced across tabs).
+- `wallet.js`, `wallet.css` — one free-coin wallet shared by every page (localStorage, synced across tabs). New players start with 10,000 coins; there is no manual top-up. When a player has fewer than 100 coins, or not enough for the bet they want, the coin window unlocks a rewarded ad.
 - `arcade/shell.js`, `arcade/shell.css` — the slot game screen. `arcade/slotkit.js` — shared engine helpers.
 - `games/*.js` — pure game engines (slots return animation events; `plinko.js`, `hilo.js` are the maths for the two arcade games).
 - `arcade/common.js`, `arcade/mini.css`, `arcade/plinko-ui.js`, `arcade/hilo-ui.js` — the two non-slot games.

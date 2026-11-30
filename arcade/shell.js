@@ -67,7 +67,7 @@
       <button id="btn-speed" class="pill-btn" type="button"></button>
     </div>
     <div class="coins"><span class="coins-label">Coins</span><b id="balance">0.00</b>
-      <button id="btn-deposit" class="coins-add" type="button" aria-label="Add coins" title="Add coins">+</button></div>
+      <button id="btn-deposit" class="coins-add" type="button" aria-label="Get more coins" title="Get more coins">+</button></div>
   </header>
   <main class="layout">
     <section class="play">
@@ -630,7 +630,7 @@
 
   async function needFunds(amount) {
     if (Wallet.balance() >= amount) return true;
-    await Wallet.openDeposit(`You need ${fmt(amount)} coins for that, but you have ${fmt(Wallet.balance())} coins. Add free coins to keep playing.`);
+    await Wallet.openDeposit(`You need ${fmt(amount)} coins for that, but you have ${fmt(Wallet.balance())} coins. Watch an ad for more coins.`, amount);
     updateHUD();
     return false;
   }
@@ -707,7 +707,7 @@
       <li><b>Bet −/+</b> changes the total bet (${G.bets.map(fmt).join(', ')}).</li>
       <li><b>Speed</b> cycles Normal, Quick and Turbo. <b>Autoplay</b> plays 10–100 spins; click again to stop.</li>
       <li><b>Sound</b> and <b>Music</b> switch effects and background music. Space starts a spin.</li>
-      <li>Buys always ask you to confirm the cost first. <b>+</b> next to your coins adds free coins (up to ${fmt(Wallet.DEPOSIT_MAX)} at a time).</li>
+      <li>Buys always ask you to confirm the cost first. Everyone starts with ${fmt(Wallet.START)} free coins; when you run low (under ${Wallet.LOW} coins), tap <b>+</b> next to your coins to watch an ad for more.</li>
       <li>Your settings, history, ${G.baseHud ? 'meters, ' : ''}and any unfinished feature are saved in this browser.</li></ul>
       <p>Free Spins and other feature wins are paid when the feature ends. This game is for entertainment only: coins are free, have no cash value and can't be bought or cashed out.</p>`;
     $('rules').showModal();
@@ -737,7 +737,7 @@
   });
   $('btn-deposit').addEventListener('click', async () => {
     const v = await Wallet.openDeposit();
-    if (v) { updateHUD(); bump($('balance')); const p = centerOf($('balance')); sparks(p.x, p.y, 18, ['#6bff9e', '#ffd25a', '#fff']); SFX.coins(1.6); say(`Added <b>${fmt(v)}</b> free coins.`); }
+    if (v) { updateHUD(); bump($('balance')); const p = centerOf($('balance')); sparks(p.x, p.y, 18, ['#6bff9e', '#ffd25a', '#fff']); SFX.coins(1.6); say(`Ad reward: <b>+${fmt(v)}</b> coins.`); }
   });
   Wallet.onChange(() => ($('balance').textContent = fmt(Wallet.balance())));
   $('btn-rules').addEventListener('click', openRules);

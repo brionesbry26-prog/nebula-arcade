@@ -15,7 +15,7 @@
       <div class="modal-icon">🎮</div>
       <h2>Welcome to Nebula Arcade</h2>
       <p>These are casino-style games for <b>adults 18+</b>, made <b>for entertainment only</b>. You play with free coins that have no cash value:
-      nothing to buy, nothing to win in real life and nothing to cash out.</p>
+      nothing to buy, nothing to win in real life and nothing to cash out. You start with <b>10,000 free coins</b>, and when they run out you can watch an ad for more.</p>
       <div class="modal-actions">
         <button type="button" class="btn ghost" data-age="no">I'm under 18</button>
         <button type="button" class="btn primary" data-age="yes">I'm 18 or older</button>

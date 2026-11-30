@@ -11,7 +11,7 @@
 </head>
 <body>
   <script src="arcade/ads.js?v=1"></script>
-  <script src="wallet.js?v=8"></script>
+  <script src="wallet.js?v=9"></script>
   <script src="arcade/slotkit.js?v=1"></script>
   <script src="arcade/sound.js?v=1"></script>
   <script>
@@ -20,14 +20,14 @@
       var GAMES = ['gumdrop', 'comet', 'frosty', 'mochi', 'reef', 'nectar', 'volcano', 'garden'];
       var id = new URLSearchParams(location.search).get('g');
       if (GAMES.indexOf(id) < 0) { location.replace('index.html'); return; }
-      var v = "?v=6";
+      var v = '?v=7';
       var eng = document.createElement('script');
       eng.src = 'games/' + id + '.js' + v;
       eng.onload = function () {
         var shell = document.createElement('script');
         shell.src = 'arcade/shell.js' + v;
         // the shell builds the page, then the age gate and cookie banner go on top
-        shell.onload = function () { var gate = document.createElement('script'); gate.src = 'arcade/gate.js?v=1'; document.body.appendChild(gate); };
+        shell.onload = function () { var gate = document.createElement('script'); gate.src = 'arcade/gate.js?v=2'; document.body.appendChild(gate); };
         document.body.appendChild(shell);
       };
       document.body.appendChild(eng);
