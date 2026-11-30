@@ -61,7 +61,7 @@
   document.body.innerHTML = `
   <header class="topbar">
     <a class="icon-btn back" href="index.html" aria-label="Back to lobby" title="Lobby">←</a>
-    <div class="title"><h1>${esc(G.name)}</h1><p>${esc(G.tagline)}</p></div>
+    <div class="title"></div>
     <div class="tools">
       <button id="btn-rules" class="icon-btn" type="button" title="Rules" aria-label="Rules">?</button>
       <button id="btn-history" class="icon-btn" type="button" title="History" aria-label="History">≡</button>
@@ -74,8 +74,6 @@
   </header>
   <main class="layout">
     <section class="play">
-      <div class="title-banner"><h2>${esc(G.name)}</h2><p>WIN UP TO <b>${G.maxWin.toLocaleString('en-US')}×</b> BET</p></div>
-      <div id="mascot" class="game-mascot" title="${esc(window.Mascot ? Mascot.name(G.id) : '')}"></div>
       <div id="info" class="info-strip" hidden></div>
       <section class="board-wrap">
         <div id="board" class="board g-${G.id}" role="grid" aria-label="${G.cols} by ${G.rows} reels"></div>
@@ -99,19 +97,19 @@
         <button id="bet-up" class="round-btn" type="button" aria-label="Raise bet">+</button>
       </div>
       <nav class="bottombar" aria-label="Game controls">
+        <a id="bb-lobby" href="index.html" aria-label="Back to lobby" title="Lobby"><b>←</b><span>Lobby</span></a>
         <button id="bb-rules" type="button" aria-label="Rules" title="Rules"><b>i</b><span>Info</span></button>
         <button id="btn-auto" type="button" aria-label="Autoplay" title="Autoplay"><b>⟳</b><span id="auto-label">Auto</span></button>
         <button id="bb-speed" type="button" aria-label="Speed" title="Speed"><b id="speed-icon">»</b><span id="speed-label">Normal</span></button>
         <button id="bb-bet" type="button" aria-label="Choose bet" title="Choose bet"><b>🪙</b><span>Bet</span></button>
         <button id="bb-menu" type="button" aria-label="Menu" title="Menu"><b>☰</b><span>Menu</span></button>
       </nav>
-      <div class="credit-line"><span>COINS <b id="credit">0.00</b></span><span>BET <b id="credit-bet">0.00</b></span></div>
+      <div class="credit-line"><span>COINS <b id="credit">0.00</b><button id="credit-add" class="credit-add" type="button" aria-label="Get more coins" title="Get more coins">+</button></span><span>BET <b id="credit-bet">0.00</b></span></div>
     </aside>
   </main>
   <p class="fine game-fine"><span class="long">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</span><span class="short">For entertainment only · free coins, no cash value</span></p>
   <div id="splash" class="splash" role="status" aria-label="Loading ${esc(G.name)}">
     <div class="splash-inner">
-      <div id="splash-mascot" class="splash-mascot"></div>
       <h2>${esc(G.name)}</h2>
       <div class="splash-max">WIN UP TO <b>${G.maxWin.toLocaleString('en-US')}×</b></div>
       <div class="splash-bar"><i></i></div>
@@ -217,7 +215,7 @@
     el.querySelector('.sym').textContent = d.icon;
     const b = el.querySelector('.badge');
     b.hidden = !d.badge;
-    if (d.badge) b.textContent = d.badge;
+    if (d.badge) { b.textContent = d.badge; b.dataset.tier = FX.badgeTier(d.badge); }
     el.setAttribute('aria-label', (d.label || '') + (d.badge ? ' ' + d.badge : ''));
   }
   let currentGrid = null;
@@ -228,7 +226,7 @@
       const el = cellEls[c][r];
       paint(el, cell);
       if (anim === 'drop') {
-        el.style.setProperty('--d', (c * 0.07 + (col.length - 1 - r) * 0.06) * speed() + 's');
+        el.style.setProperty('--d', (c * 0.045 + (col.length - 1 - r) * 0.035) * speed() + 's');
         void el.offsetWidth;
         el.classList.add('drop');
       }
@@ -291,7 +289,7 @@
     SFX.spin();
     const cols = grid.length;
     for (let c = 0; c < cols; c++) {
-      await raw((c === 0 ? 420 : 170) * speed());
+      await raw((c === 0 ? 240 : 120) * speed());
       grid[c].forEach((cell, r) => {
         if (held.has(c + ',' + r)) return;
         const el = cellEls[c][r];
@@ -445,10 +443,12 @@
       tick();
     });
   }
-  function showCard(tier, html, holdMs) {
+  function showCard(tier, html, holdMs, kind) {
     const el = $('announce');
-    el.className = 'announce tier-' + tier;
-    el.innerHTML = (tier !== 'summary' ? '<div class="rays"></div>' : '') + `<div class="card" role="alertdialog">${html}<div class="tap">Click to continue</div></div>`;
+    const k = kind || ({ big: 'freespins', mega: 'mega', super: 'super', lock: 'lock', retrigger: 'retrigger', summary: 'summary' }[tier] || tier);
+    el.className = 'announce tier-' + tier + ' kind-' + k;
+    el.innerHTML = `<div class="rays"></div><div class="glow"></div><div class="card" role="alertdialog"><div class="emblem">${FX.emblem(k)}</div>${html}<div class="tap">Tap to continue</div></div>`;
+    FX.cardBurst(k);
     el.hidden = false;
     const hold = autoOn() && st.auto.skip ? Math.min(holdMs, 1800) : holdMs * Math.max(speed(), 0.6);
     return new Promise((resolve) => {
@@ -502,7 +502,7 @@
       const from = centerOf(cellEls[c][r]), to = centerOf(targetEl);
       cellEls[c][r].classList.add('mult-hit');
       const f = document.createElement('div');
-      f.className = 'flyer';
+      f.className = 'flyer ' + FX.tier(values[i]);
       f.textContent = labels ? labels[i] : 'x' + values[i];
       $('fx').appendChild(f);
       const w = f.offsetWidth, h = f.offsetHeight;
@@ -528,7 +528,12 @@
     for (const ev of events) {
       switch (ev.t) {
         case 'spin': clearMarks(); await spinReels(K.clone(ev.grid), ev.holdCols, ev.holdCells); break;
-        case 'drop': clearMarks(); renderGrid(ev.grid, 'drop'); SFX.land(); await raw(1450 * speed()); break;
+        case 'drop': {
+          clearMarks(); renderGrid(ev.grid, 'drop'); SFX.land();
+          const longest = (ev.grid.length - 1) * 0.045 + (Math.max(...ev.grid.map((c) => c.length)) - 1) * 0.035 + 0.5;
+          await raw(longest * 1000 * speed() + 60);
+          break;
+        }
         case 'tumble': { $('paylines').innerHTML = ''; const ms = renderTumble(ev.grid, ev.removed); setTimeout(SFX.land, ms * 0.6); await raw(ms + 200 * speed()); break; }
         case 'wins': {
           cellsEl(K.uniqueCells(ev.items.flatMap((i) => i.cells))).forEach((el) => el.classList.add('win'));
@@ -539,10 +544,10 @@
           const labels = ev.items.slice(0, 3).map((i) => `${esc(i.label)} <b>${fmt(i.amount)}</b>`).join(' · ');
           say(labels + (ev.items.length > 3 ? ` · +${ev.items.length - 3} more` : '') + (winIndex ? ` · cascade ${winIndex + 1}` : ''));
           SFX.win(winIndex++);
-          await sleep(950);
+          await sleep(700);
           break;
         }
-        case 'pop': cellsEl(ev.cells).forEach((el) => el.classList.add('pop')); SFX.pop(winIndex); await sleep(340); break;
+        case 'pop': cellsEl(ev.cells).forEach((el) => el.classList.add('pop')); SFX.pop(winIndex); await sleep(260); break;
         case 'set': {
           ev.cells.forEach(([c, r, cell]) => { const el = cellEls[c][r]; paint(el, cell); void el.offsetWidth; el.classList.add('fx-' + ev.fx); });
           if (currentGrid) ev.cells.forEach(([c, r, cell]) => (currentGrid[c][r] = cell));
@@ -564,19 +569,22 @@
         }
         case 'multiply': {
           const rv = $('reveal');
-          $('reveal-top').textContent = 'x' + ev.mult;
+          rv.className = 'reveal mult-show';
+          $('reveal-top').innerHTML = FX.orb(ev.mult);
           rv.hidden = false;
           rv.style.animation = 'none'; void rv.offsetWidth; rv.style.animation = '';
           board.classList.remove('flash'); void board.offsetWidth; board.classList.add('flash');
           SFX.magic();
           const c0 = centerOf(rv);
-          sparks(c0.x, c0.y, 26, ['#ffd25a', th.edge2, th.edge, '#fff']);
-          await countUp($('reveal-sub'), ev.base, ev.result, 1300, (v) => `${fmt(ev.base)} × ${ev.mult} = <b>${fmt(v)}</b>`);
+          sparks(c0.x, c0.y, 34, FX.colors(ev.mult));
+          FX.burst(c0.x, c0.y, ev.mult);
+          await countUp($('reveal-sub'), ev.base, ev.result, 1000, (v) => `${fmt(ev.base)} × ${ev.mult} = <b>${fmt(v)}</b>`);
           spinWin = ev.result;
           showWin();
           say(`Multiplier <b>x${ev.mult}</b>: ${fmt(ev.base)} becomes <b>${fmt(ev.result)}</b>`);
-          await sleep(1000);
+          await sleep(800);
           rv.hidden = true;
+          rv.className = 'reveal';
           break;
         }
         case 'scatter': {
@@ -664,7 +672,7 @@
     SFX.coins(4);
     if (x >= 40) SFX.mega(); else SFX.jackpot(1.1);
     coinRain(x >= 40 ? 60 : 36);
-    const p = showCard(x >= 40 ? 'mega' : 'big', `<div class="badge">${tier}</div><div class="count roll" id="bw">0.00</div><div class="label">${x.toFixed(1)}× bet</div>`, 4400);
+    const p = showCard(x >= 40 ? 'mega' : 'big', `<div class="badge">${tier}</div><div class="count roll" id="bw">0.00</div><div class="label">${x.toFixed(1)}× bet</div>`, 4400, x >= 100 ? 'epicwin' : x >= 40 ? 'megawin' : 'bigwin');
     countUp($('bw'), 0, win, 2000, (v) => fmt(v));
     await p;
   }
@@ -910,6 +918,7 @@
     const b = e.target.closest('[data-mode]');
     if (b && !st.busy && !st.session) { st.mode = b.dataset.mode; updateHUD(); }
   });
+  $('credit-add').addEventListener('click', () => $('btn-deposit').click());
   $('btn-deposit').addEventListener('click', async () => {
     const v = await Wallet.openDeposit();
     if (v) { updateHUD(); bump($('balance')); const p = centerOf($('balance')); sparks(p.x, p.y, 18, ['#6bff9e', '#ffd25a', '#fff']); SFX.coins(1.6); say(`Ad reward: <b>+${fmt(v)}</b> coins.`); }
@@ -974,9 +983,8 @@
   window.addEventListener('resize', () => { if (!$('paylines').innerHTML) return; $('paylines').innerHTML = ''; });
 
   // ---------- mascot & splash ----------
-  const mascot = window.Mascot ? Mascot.mount($('mascot'), G.id) : { react() {} };
-  if (window.Mascot) Mascot.mount($('splash-mascot'), G.id);
-  setTimeout(() => { $('splash').classList.add('gone'); setTimeout(() => $('splash').remove(), 600); }, 1700);
+  const mascot = { react() {} };
+  setTimeout(() => { $('splash').classList.add('gone'); setTimeout(() => $('splash').remove(), 500); }, 1100);
 
   // ---------- start ----------
   renderGrid(G.idleGrid(Math.random), 'drop');
@@ -989,5 +997,5 @@
     updateHUD();
     guarded(() => runFeature(true));
   }
-  window.__arcade = { st, G, playEvents, ctx, announceRetrigger, announceFeature, coinRain };
+  window.__arcade = { st, G, playEvents, ctx, announceRetrigger, announceFeature, coinRain, showCard };
 })();

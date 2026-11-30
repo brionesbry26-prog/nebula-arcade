@@ -1,0 +1,96 @@
+/* Effects art (arcade/fx.js): multiplier orbs, symbol badges, bursts, bonus & win cards */
+
+/* ---------- multiplier orb ---------- */
+.reveal.mult-show { min-width: 0; padding: 0; background: none; box-shadow: none; animation: none; }
+.reveal.mult-show .reveal-sub { margin-top: 6px; padding: 4px 12px; border-radius: 99px; background: rgba(8, 10, 16, 0.82); font-size: clamp(11px, 2.4cqw, 14px); color: #e5e7eb; white-space: nowrap; }
+.orb { --a: #bbf7d0; --b: #22c55e; --c: #14532d; position: relative; width: clamp(116px, 34cqmin, 210px); aspect-ratio: 1; margin: 0 auto; perspective: 600px; }
+.orb.m2 { --a: #bae6fd; --b: #0ea5e9; --c: #0c4a6e; }
+.orb.m3 { --a: #e9d5ff; --b: #a855f7; --c: #4c1d95; }
+.orb.m4 { --a: #fecaca; --b: #ef4444; --c: #7f1d1d; }
+.orb.m5 { --a: #fef9c3; --b: #f59e0b; --c: #78350f; }
+.orb-ball { position: absolute; inset: 12%; z-index: 2; display: grid; place-items: center; border-radius: 50%; transform-style: preserve-3d;
+  background: radial-gradient(circle at 34% 28%, #fff 0, var(--a) 14%, var(--b) 52%, var(--c) 100%);
+  box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.45), inset 0 6px 12px rgba(255, 255, 255, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.25), 0 0 40px var(--b), 0 14px 30px rgba(0, 0, 0, 0.5);
+  animation: orb-in 0.75s cubic-bezier(0.2, 1.4, 0.35, 1) both, orb-bob 1.6s 0.75s ease-in-out infinite; }
+.orb-shine { position: absolute; left: 18%; top: 10%; width: 40%; height: 24%; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); transform: rotate(-24deg); }
+.orb-ball b { position: relative; font-size: calc(clamp(116px, 34cqmin, 210px) * 0.62 / max(var(--len) * 0.55 + 0.4, 1.5)); font-weight: 900; line-height: 1; letter-spacing: -1px; color: #fff;
+  text-shadow: 0 3px 0 var(--c), 0 0 2px var(--c), 0 6px 14px rgba(0, 0, 0, 0.55); }
+.orb-rays { position: absolute; inset: -38%; z-index: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--b) 55%, transparent) 0 10deg, transparent 10deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: spin-rays 6s linear infinite, fade-in 0.4s both; }
+.orb-ring { position: absolute; inset: 10%; z-index: 1; border-radius: 50%; border: 4px solid var(--a); opacity: 0; animation: ring-out 1s 0.15s ease-out both; }
+.orb-ring.r2 { animation-delay: 0.35s; border-color: var(--b); }
+.orb-ring.r3 { animation-delay: 0.55s; border-width: 2px; }
+.orb-flame { position: absolute; inset: -6%; z-index: 1; border-radius: 50%; background: conic-gradient(from 0deg, transparent, var(--b), var(--a), transparent 40%, var(--b), transparent 70%); filter: blur(8px); opacity: 0.8; animation: spin-rays 1.6s linear infinite; }
+.orb.m5 .orb-ball { animation: orb-in 0.75s cubic-bezier(0.2, 1.4, 0.35, 1) both, orb-bob 1.6s 0.75s ease-in-out infinite, hue 3s linear infinite; }
+@keyframes orb-in { 0% { transform: scale(0) rotateY(-540deg) translateZ(-200px); opacity: 0; } 60% { transform: scale(1.28) rotateY(20deg); opacity: 1; } 80% { transform: scale(0.94); } 100% { transform: scale(1); } }
+@keyframes orb-bob { 50% { transform: translateY(-5%) rotateY(14deg); } }
+@keyframes ring-out { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes hue { to { filter: hue-rotate(360deg); } }
+
+/* ---------- symbol badges (multipliers / coin values on the reels) ---------- */
+.cell .badge[data-tier] { padding: 0.5cqmin 6cqmin; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); border: 0;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 3px 6px rgba(0, 0, 0, 0.45); }
+.cell .badge[data-tier="m1"] { background: radial-gradient(circle at 35% 25%, #bbf7d0, #22c55e 55%, #14532d); }
+.cell .badge[data-tier="m2"] { background: radial-gradient(circle at 35% 25%, #bae6fd, #0ea5e9 55%, #0c4a6e); }
+.cell .badge[data-tier="m3"] { background: radial-gradient(circle at 35% 25%, #e9d5ff, #a855f7 55%, #4c1d95); }
+.cell .badge[data-tier="m4"] { background: radial-gradient(circle at 35% 25%, #fecaca, #ef4444 55%, #7f1d1d); }
+.cell .badge[data-tier="m5"] { background: radial-gradient(circle at 35% 25%, #fef9c3, #f59e0b 55%, #78350f); animation: hue 3s linear infinite; }
+.cell .badge[data-tier="coin"] { background: radial-gradient(circle at 35% 25%, #fff7c2, #fbbf24 55%, #b45309); color: #4a2500; text-shadow: 0 1px 0 #fde68a; }
+.cell .badge[data-tier="jp"] { background: linear-gradient(180deg, #f472b6, #9d174d); }
+.cell.drop .badge[data-tier], .cell.land .badge[data-tier] { animation: badge-pop calc(0.55s * var(--speed)) cubic-bezier(0.2, 1.6, 0.4, 1) both; animation-delay: calc(var(--d, 0s) + 0.25s); }
+.cell.mult-hit .badge[data-tier] { animation: badge-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes badge-pop { 0% { transform: translateX(-50%) scale(0) rotateY(180deg); } 70% { transform: translateX(-50%) scale(1.3); } 100% { transform: translateX(-50%) scale(1); } }
+
+/* flyers (multipliers flying to their meter) */
+.flyer.m1, .flyer.m2, .flyer.m3, .flyer.m4, .flyer.m5 { color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); box-shadow: 0 0 18px currentColor, inset 0 2px 2px rgba(255, 255, 255, 0.5); }
+.flyer.m1 { background: radial-gradient(circle at 35% 25%, #bbf7d0, #16a34a); color: #f0fdf4; }
+.flyer.m2 { background: radial-gradient(circle at 35% 25%, #bae6fd, #0284c7); }
+.flyer.m3 { background: radial-gradient(circle at 35% 25%, #e9d5ff, #9333ea); }
+.flyer.m4 { background: radial-gradient(circle at 35% 25%, #fecaca, #dc2626); }
+.flyer.m5 { background: radial-gradient(circle at 35% 25%, #fef9c3, #d97706); }
+
+/* ---------- bursts & particles ---------- */
+.fx-layer { position: fixed; inset: 0; z-index: 32; pointer-events: none; overflow: hidden; }
+.fx-burst { position: absolute; width: 0; height: 0; }
+.fx-burst i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 5px solid var(--bc, #fde68a); animation: ring-out 0.9s ease-out both; }
+.fx-burst i:nth-child(2) { animation-delay: 0.12s; border-width: 3px; }
+.fx-burst i:nth-child(3) { animation-delay: 0.24s; border-width: 2px; }
+.fx-burst.m1 { --bc: #4ade80; } .fx-burst.m2 { --bc: #38bdf8; } .fx-burst.m3 { --bc: #c084fc; } .fx-burst.m4 { --bc: #f87171; } .fx-burst.m5 { --bc: #fbbf24; }
+.fx-shard { position: absolute; width: 10px; height: 18px; border-radius: 3px 3px 8px 8px; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
+.fx-glyph { position: absolute; font-style: normal; font-weight: 900; line-height: 1; color: #fde68a; text-shadow: 0 0 10px currentColor; }
+.fx-glyph.k-freespins { color: #c4b5fd; } .fx-glyph.k-super { color: #67e8f9; } .fx-glyph.k-retrigger { color: #4ade80; } .fx-glyph.k-epicwin { color: #f0abfc; }
+
+/* ---------- bonus & win cards ---------- */
+.announce { --k1: #fde68a; --k2: #f59e0b; --k3: #78350f; }
+.announce.kind-freespins { --k1: #ddd6fe; --k2: #8b5cf6; --k3: #2e1065; }
+.announce.kind-mega, .announce.kind-megawin { --k1: #fecaca; --k2: #ef4444; --k3: #450a0a; }
+.announce.kind-super { --k1: #a5f3fc; --k2: #06b6d4; --k3: #083344; }
+.announce.kind-lock, .announce.kind-bigwin { --k1: #fef3c7; --k2: #f59e0b; --k3: #451a03; }
+.announce.kind-retrigger { --k1: #bbf7d0; --k2: #22c55e; --k3: #052e16; }
+.announce.kind-summary { --k1: #99f6e4; --k2: #14b8a6; --k3: #042f2e; }
+.announce.kind-epicwin { --k1: #f5d0fe; --k2: #d946ef; --k3: #2e1065; }
+.announce .rays { background: repeating-conic-gradient(color-mix(in srgb, var(--k2) 13%, transparent) 0 7deg, transparent 7deg 15deg); -webkit-mask: radial-gradient(circle at 50% 50%, #000 10%, transparent 55%); mask: radial-gradient(circle at 50% 50%, #000 10%, transparent 55%); }
+.announce .glow { position: absolute; left: 50%; top: 46%; width: min(90vw, 620px); aspect-ratio: 1; translate: -50% -50%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--k2) 55%, transparent), transparent 65%); animation: glow-pulse 1.6s ease-in-out infinite; }
+@keyframes glow-pulse { 50% { transform: scale(1.12); opacity: 0.75; } }
+.announce .card { position: relative; overflow: visible; padding: clamp(64px, 17vw, 88px) clamp(18px, 5vw, 32px) 14px; min-width: min(300px, 86vw); max-width: min(420px, 92vw);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--k2) 40%, #12141c), #0b0d12 75%);
+  box-shadow: 0 0 0 2px var(--k1), 0 0 0 6px color-mix(in srgb, var(--k2) 50%, transparent), 0 0 70px color-mix(in srgb, var(--k2) 45%, transparent), 0 30px 70px rgba(0, 0, 0, 0.6); }
+.announce .emblem { position: absolute; left: 50%; top: 0; width: clamp(112px, 32vw, 156px); aspect-ratio: 1; translate: -50% -60%; perspective: 600px; }
+.em-svg { width: 100%; height: 100%; overflow: visible; animation: em-in 0.8s 0.1s cubic-bezier(0.2, 1.5, 0.35, 1) both, em-float 2.2s 0.9s ease-in-out infinite; }
+.kind-lock .em-coin, .kind-bigwin .em-coin { transform-origin: 80px 80px; transform-box: view-box; animation: coin-turn 2.4s linear infinite; }
+.kind-epicwin .em-svg { animation: em-in 0.8s 0.1s cubic-bezier(0.2, 1.5, 0.35, 1) both, em-float 2.2s 0.9s ease-in-out infinite, hue 4s linear infinite; }
+.em-spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.2s ease-in-out infinite; }
+.em-spark:nth-of-type(2n) { animation-delay: 0.4s; } .em-spark:nth-of-type(3n) { animation-delay: 0.8s; }
+@keyframes em-in { 0% { transform: scale(0) rotateY(-360deg); opacity: 0; } 65% { transform: scale(1.22) rotateY(15deg); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes em-float { 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes coin-turn { 0% { transform: scaleX(1); } 25% { transform: scaleX(0.08); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(0.08); } 100% { transform: scaleX(1); } }
+@keyframes twinkle { 50% { transform: scale(0.3) rotate(45deg); opacity: 0.4; } }
+.announce .card .badge { background: linear-gradient(180deg, var(--k1), var(--k2)); color: var(--k3); font-size: 11px; padding: 3px 12px; box-shadow: 0 3px 0 var(--k3); }
+.announce .card .count { font-size: clamp(42px, 13vw, 72px); color: #fff; background: linear-gradient(180deg, #fff, var(--k1) 55%, var(--k2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 var(--k3)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5)); }
+.announce.tier-mega .card .count { font-size: clamp(46px, 14vw, 80px); }
+.announce .card .label { font-size: clamp(14px, 4vw, 18px); color: var(--k1); }
+.announce .card .kicker, .announce .card .sub { font-size: 12px; }
+.announce .card .tap { margin-top: 10px; font-size: 10px; opacity: 0.6; }

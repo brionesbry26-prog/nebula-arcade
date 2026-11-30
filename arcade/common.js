@@ -33,23 +33,16 @@
         <button id="btn-deposit" class="coins-add" type="button" aria-label="Get more coins" title="Get more coins">+</button></div>`;
     document.body.prepend(header);
     document.body.insertAdjacentHTML('beforeend', `
-      <p class="fine">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</p>
+      <p class="fine"><span class="long">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</span><span class="short">For entertainment only · free coins, no cash value</span></p>
       <div id="confetti" class="confetti" aria-hidden="true"></div>
       <dialog id="rules" class="sheet"><form method="dialog"><button class="close" aria-label="Close">✕</button></form><div id="rules-body"></div></dialog>
       <dialog id="history" class="sheet"><form method="dialog"><button class="close" aria-label="Close">✕</button></form><div id="history-body"></div></dialog>`);
 
     // ---------- loading splash + mascot (arcade/mascot.js, if loaded) ----------
-    let mascot = { react() {} };
-    if (window.Mascot) {
-      document.body.insertAdjacentHTML('beforeend', `<div id="page-mascot" class="page-mascot" aria-hidden="true"></div>
-        <div id="splash" class="splash" role="status" aria-label="Loading ${esc(opt.name)}"><div class="splash-inner">
-          <div id="splash-mascot" class="splash-mascot"></div><h2>${esc(opt.name)}</h2>
-          <div class="splash-max">${opt.maxWin ? `WIN UP TO <b>${opt.maxWin.toLocaleString('en-US')}×</b>` : ''}</div>
-          <div class="splash-bar"><i></i></div><p>${esc(opt.tagline)}</p></div></div>`);
-      mascot = Mascot.mount($('page-mascot'), opt.mascot || opt.id);
-      Mascot.mount($('splash-mascot'), opt.mascot || opt.id);
-      setTimeout(() => { $('splash').classList.add('gone'); setTimeout(() => $('splash').remove(), 600); }, 1500);
-    }
+    const mascot = { react() {} };
+    document.body.insertAdjacentHTML('beforeend', `<div id="splash" class="splash" role="status" aria-label="Loading ${esc(opt.name)}"><div class="splash-inner">
+      <h2>${esc(opt.name)}</h2><div class="splash-bar"><i></i></div></div></div>`);
+    setTimeout(() => { $('splash').classList.add('gone'); setTimeout(() => $('splash').remove(), 500); }, 900);
 
     // ---------- audio: generated in the browser (arcade/sound.js), no audio files ----------
     const snd = ArcadeSound.create({ sound: () => data.settings.sound, music: () => data.settings.music, musicRate: opt.musicRate || 1 });

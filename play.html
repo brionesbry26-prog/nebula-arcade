@@ -7,7 +7,8 @@
   <title>Nebula Arcade</title>
   <link rel="stylesheet" href="arcade/base.css?v=5" />
   <link rel="stylesheet" href="wallet.css?v=9" />
-  <link rel="stylesheet" href="arcade/shell.css?v=15" />
+  <link rel="stylesheet" href="arcade/shell.css?v=19" />
+  <link rel="stylesheet" href="arcade/fx.css?v=3" />
 </head>
 <body>
   <script src="arcade/ads.js?v=1"></script>
@@ -17,13 +18,13 @@
   <script>
     // load the engine named in ?g= (only known games), then the shell
     (function () {
-      var v = '?v=16';
+      var v = '?v=18';
       var OWN = ['gumdrop', 'comet', 'frosty', 'mochi', 'reef', 'nectar', 'volcano', 'garden'];
       var FACTORY = ['clover', 'scroll', 'pearls', 'trail', 'mine', 'aurora', 'bloom', 'storm', 'carnival', 'rails', 'retro', 'pirate', 'starburst', 'twins', 'orbit', 'treasure', 'forge', 'harvest', 'bounty', 'lantern'];
       var id = new URLSearchParams(location.search).get('g');
       var files = OWN.indexOf(id) >= 0 ? ['games/' + id + '.js'] : FACTORY.indexOf(id) >= 0 ? ['games/factory.js', 'games/catalog.js'] : null;
       if (!files) { location.replace('index.html'); return; }
-      files = files.concat(['games/superbuy.js', 'arcade/mascot.js', 'arcade/shell.js']);
+      files = files.concat(['games/superbuy.js', 'arcade/fx.js', 'arcade/shell.js']);
       (function next() {
         var src = files.shift();
         if (!src) { var gate = document.createElement('script'); gate.src = 'arcade/gate.js?v=3'; document.body.appendChild(gate); return; }

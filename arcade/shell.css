@@ -35,7 +35,7 @@ body {
 @keyframes bump { 40% { transform: scale(1.35); color: var(--win); } }
 
 /* board: as big as the play area allows */
-.board-wrap { position: relative; width: min(100cqw, calc((100cqh - 150px) * var(--aspect))); min-width: 240px; perspective: 1400px; }
+.board-wrap { position: relative; width: min(100cqw, calc((100cqh - 56px) * var(--aspect))); min-width: 240px; perspective: 1400px; }
 .board {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.1%; padding: 1.4%;
   aspect-ratio: var(--aspect); border-radius: 26px; overflow: hidden; transform-style: preserve-3d;
@@ -79,7 +79,7 @@ body {
 .cell.mult-reel .badge { position: static; transform: none; font-size: min(34cqw, 34cqh); padding: 0 8cqmin; background: transparent; box-shadow: none; color: #f9a8d4; text-shadow: 0 2px 8px rgba(244, 114, 182, 0.6); }
 
 /* animations */
-.cell.drop .sym, .cell.drop .badge { animation: drop calc(0.78s * var(--speed)) both; animation-delay: var(--d, 0s); }
+.cell.drop .sym, .cell.drop .badge { animation: drop calc(0.5s * var(--speed)) both; animation-delay: var(--d, 0s); }
 @keyframes drop {
   0% { translate: 0 -520%; rotate: x -70deg; opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.55); }
   15% { opacity: 1; }
@@ -304,7 +304,7 @@ body {
   .game-fine .short { display: inline; }
 }
 /* games with an info strip (multipliers, meters, spins left) give the reels a bit less height */
-.play:has(> .info-strip:not([hidden])) .board-wrap { width: min(100cqw, calc((100cqh - 205px) * var(--aspect))); }
+.play:has(> .info-strip:not([hidden])) .board-wrap { width: min(100cqw, calc((100cqh - 120px) * var(--aspect))); }
 @media (max-width: 719px), (max-aspect-ratio: 1/1) {
   .info-item { padding: 4px 8px; border-radius: 10px; }
   .info-item span { font-size: 9px; }
@@ -326,4 +326,60 @@ body {
   .info-item { padding: 3px 8px; border-radius: 10px; }
   .info-item span { font-size: 9px; }
   .info-item b { font-size: 15px; }
+}
+
+/* ===== full-screen pass: no title, smaller text, reels take every spare pixel ===== */
+.title-banner, .game-mascot { display: none !important; }
+.bottombar { grid-template-columns: repeat(6, 1fr); }
+.bottombar a { display: grid; justify-items: center; gap: 1px; min-height: 44px; padding: 4px 2px; border-radius: 99px; color: var(--muted); text-decoration: none; }
+.bottombar a b { font-size: 18px; line-height: 1.1; color: var(--text); }
+.bottombar a span { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+.bottombar a:hover { background: rgba(255, 255, 255, 0.08); }
+.credit-add { margin-left: 6px; width: 20px; height: 20px; border: 0; border-radius: 6px; background: var(--ok, #22c55e); color: #04130a; font-weight: 900; font-size: 14px; line-height: 1; vertical-align: 1px; }
+.readout .stat > b { font-size: 17px; }
+.message { font-size: 13px; }
+.info-item b { font-size: clamp(14px, 3cqw, 18px); }
+.info-item span { font-size: 10px; }
+@media (max-width: 719px), (max-aspect-ratio: 1/1) {
+  :root { --top: 0px; }
+  .topbar { display: none; }
+  .layout { height: 100dvh; padding: max(6px, env(safe-area-inset-top)) 8px 16px; gap: 6px; }
+  .board-wrap { width: min(100cqw, calc((100cqh - 28px) * var(--aspect))); }
+  .play:has(> .info-strip:not([hidden])) .board-wrap { width: min(100cqw, calc((100cqh - 70px) * var(--aspect))); }
+  .message { font-size: 12px; min-height: 16px; font-weight: 700; }
+  .panel { gap: 6px; }
+  .buy, .ante { min-height: 52px; border-radius: 14px; }
+  .buy span, .ante span { font-size: 9.5px; }
+  .buy small { font-size: 15px; }
+  .spin { width: 74px; height: 74px; }
+  .round-btn { width: 40px; height: 40px; font-size: 22px; }
+  .bottombar { padding: 4px; gap: 2px; }
+  .bottombar button, .bottombar a { min-height: 38px; padding: 2px; }
+  .bottombar button b, .bottombar a b { font-size: 15px; }
+  .bottombar button span, .bottombar a span { font-size: 8.5px; }
+  .credit-line { font-size: 11px; gap: 14px; }
+  .game-fine { font-size: 9px; bottom: 2px; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .buy, .ante { min-height: 44px; }
+  .buy small { font-size: 13px; }
+  .spin { width: 62px; height: 62px; }
+  .round-btn { width: 36px; height: 36px; }
+  .bottombar button, .bottombar a { min-height: 32px; }
+  .bottombar button span, .bottombar a span { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --top: 0px; }
+  .topbar { display: none; }
+  .layout { height: 100dvh; padding: 6px 8px 16px; }
+  .board-wrap, .play:has(> .info-strip:not([hidden])) .board-wrap { width: min(100cqw, calc((100cqh - 66px) * var(--aspect))); }
+  .play:not(:has(> .info-strip:not([hidden]))) .board-wrap { width: min(100cqw, calc((100cqh - 24px) * var(--aspect))); }
+  .bottombar a span { display: none; }
+  .bottombar a { min-height: 34px; }
+}
+/* portrait: reels may grow up to 28% taller than square so tall phones have no empty bands */
+@media (max-width: 719px), (max-aspect-ratio: 1/1) {
+  .board-wrap { --free: calc(100cqh - 28px); width: min(100cqw, calc(var(--free) * var(--aspect))); }
+  .play:has(> .info-strip:not([hidden])) .board-wrap { --free: calc(100cqh - 76px); width: min(100cqw, calc(var(--free) * var(--aspect))); }
+  .board { aspect-ratio: auto; height: min(var(--free), calc(100cqw / var(--aspect) * 1.4)); }
 }
