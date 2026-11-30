@@ -3,6 +3,14 @@
   'use strict';
   const GAMES = [
     { id: 'gumdrop', name: 'Gumdrop Galaxy', url: 'play.html?g=gumdrop', badge: 'Featured', cats: ['slots'], tags: ['Line-up pays', 'Free Spins'], art: ['🪐', '🟣', '🌈'], color: '#8b5cf6' },
+    { id: 'treasure', name: 'Treasure Tide', url: 'play.html?g=treasure', badge: 'New', cats: ['slots', 'new'], tags: ['Coin meter', 'Tumbles'], art: ['🗝️', '👑', '🪙'], color: '#f59e0b', max: 10000 },
+    { id: 'forge', name: 'Titan Forge', url: 'play.html?g=forge', badge: 'New', cats: ['slots', 'new'], tags: ['4 multiplier levels', 'Tumbles'], art: ['🔨', '💥', '🛡️'], color: '#f97316', max: 20000 },
+    { id: 'harvest', name: 'Harvest Haul', url: 'play.html?g=harvest', badge: 'New', cats: ['slots', 'new', 'hold'], tags: ['Money respins', 'Add · Multiply · Collect'], art: ['💵', '🚜', '🌽'], color: '#65a30d', max: 10000 },
+    { id: 'bounty', name: 'Bounty Canyon', url: 'play.html?g=bounty', badge: 'New', cats: ['slots', 'new'], tags: ['Gold frames', 'x1024 multiplier'], art: ['💰', '🤠', '🌵'], color: '#b45309', max: 20000 },
+    { id: 'lantern', name: 'Lantern Nights', url: 'play.html?g=lantern', badge: 'New', cats: ['slots', 'new'], tags: ['Lantern doubling', 'x1024 multiplier'], art: ['🏮', '🐉', '🎆'], color: '#e11d48', max: 20000 },
+    { id: 'blackjack', name: 'Blackjack 21', url: 'table.html?g=blackjack', badge: 'New', cats: ['table', 'new'], tags: ['Hit · Stand · Double', 'Blackjack pays 3:2'], art: ['🂡', '♠️', '♥️'], color: '#1f2937' },
+    { id: 'baccarat', name: 'Royal Baccarat', url: 'table.html?g=baccarat', badge: 'New', cats: ['table', 'new'], tags: ['Player · Banker · Tie', 'Classic rules'], art: ['🃏', '♦️', '♣️'], color: '#0f766e' },
+    { id: 'roulette', name: 'Ruby Roulette', url: 'table.html?g=roulette', badge: 'New', cats: ['table', 'new'], tags: ['European wheel', 'Inside & outside bets'], art: ['🎡', '🔴', '⚫'], color: '#b91c1c' },
     { id: 'clover', name: 'Lucky Clover', url: 'play.html?g=clover', badge: 'New', cats: ['slots', 'new'], tags: ['20 lines', 'Sticky wilds'], art: ['🍀', '💰', '🌈'], color: '#22c55e' },
     { id: 'scroll', name: 'Sun Scroll', url: 'play.html?g=scroll', badge: 'New', cats: ['slots', 'new'], tags: ['10 lines', 'Expanding symbol'], art: ['📜', '🗿', '☀️'], color: '#f59e0b' },
     { id: 'pearls', name: 'Dragon Pearls', url: 'play.html?g=pearls', badge: 'New', cats: ['slots', 'new', 'hold'], tags: ['Hold & respin', '4 jackpots'], art: ['🐉', '🔴', '🏮'], color: '#ef4444' },
@@ -33,14 +41,14 @@
     { id: 'volcano', name: 'Volcano Vault', url: 'play.html?g=volcano', cats: ['slots', 'hold'], tags: ['Hold & respin', 'Jackpots'], art: ['🌋', '🪙', '💎'], color: '#ef4444' },
     { id: 'garden', name: 'Cloud Garden', url: 'play.html?g=garden', cats: ['slots'], tags: ['Shifting ways', 'Climbing multiplier'], art: ['🌻', '🌈', '☁️'], color: '#4ade80' },
   ];
-  const TITLES = { all: 'All games', slots: 'Slots', arcade: 'Arcade', hold: 'Hold & Win', classic: 'Classic', new: 'New' };
+  const TITLES = { all: 'All games', slots: 'Slots', table: 'Table games', arcade: 'Arcade', hold: 'Hold & Win', classic: 'Classic', new: 'New' };
   const state = { cat: 'all', q: '' };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function card(g) {
     return `<a class="game-card" href="${g.url}" style="--c:${g.color}">
-      <div class="thumb" aria-hidden="true"><span class="t0">${g.art[0]}</span><span class="t1">${g.art[1]}</span><span class="t2">${g.art[2]}</span>${g.badge ? `<span class="gbadge">${esc(g.badge)}</span>` : ''}</div>
+      <div class="thumb" aria-hidden="true">${window.Mascot ? `<span class="t0 tm">${Mascot.svg(g.id)}</span>` : `<span class="t0">${g.art[0]}</span>`}<span class="t1">${g.art[1]}</span><span class="t2">${g.art[2]}</span>${g.badge ? `<span class="gbadge">${esc(g.badge)}</span>` : ''}${g.max ? `<span class="gmax">${g.max.toLocaleString('en-US')}×</span>` : ''}</div>
       <div class="info"><h3>${esc(g.name)}</h3><div class="chips">${g.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>
       <span class="play" aria-hidden="true">▶</span>
     </a>`;

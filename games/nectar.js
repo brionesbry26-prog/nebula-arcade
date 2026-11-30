@@ -24,7 +24,7 @@
   const WILD = { id: 'wild', icon: '🍸', tint: '#57e3ff', pay: 18.75 };
   const BONUS = { id: 'punch', icon: '🍹', tint: '#ffb36b' };
   const CFG = {
-    wildW: 2.4, bonusW: 1.9, meterMax: 25, happySpins: 8, happyMult: 3, retrigger: 4, buyCost: 50, maxWin: 2500,
+    wildW: 2.4, bonusW: 1.9, meterMax: 25, happySpins: 8, happyMult: 3, retrigger: 4, buyCost: 50, maxWin: 10000,
   };
   const BY = {};
   SYMS.forEach((s) => (BY[s.id] = s));

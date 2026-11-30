@@ -34,7 +34,7 @@
   ];
   const CFG = {
     frameChance: 0.12, frameMultChance: 0.35, fsFrameChance: 0.24, fsFrameMultChance: 0.75, scatterWeight: 1.6, featureScatterWeight: 1.4,
-    fs: { min: 3, base: 12, perExtra: 2 }, buyCost: 80, maxWin: 5000,
+    fs: { min: 3, base: 12, perExtra: 2 }, buyCost: 80, maxWin: 10000,
   };
   const PAYS = {};
   const BY = {};

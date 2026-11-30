@@ -64,4 +64,45 @@ test('scratch: winning cards have exactly one triple, losing cards none', () => 
   }
 });
 test('dice: payout × chance stays at 96%', () => { for (let t = 2; t <= 98; t++) for (const o of [true, false]) assert.ok(M.DICE.payout(t, o) * M.DICE.chance(t, o) <= M.TARGET + 1e-9); });
+// every slot offers a Super Buy: factory slots natively, hand-built ones through games/superbuy.js
+const SB = require('../games/superbuy.js');
+for (const cfg of LIST) {
+  const G = F.make(cfg);
+  test(`${cfg.id}: Super Buy starts a stronger bonus`, () => {
+    const ctx = { bet: 1, rng: K.mulberry32(17), persist: {} };
+    const sb = G.buys(ctx).find((b) => b.id === 'super');
+    assert.ok(sb && sb.super && sb.cost > G.buys(ctx)[0].cost);
+    for (let i = 0; i < 20; i++) {
+      const r = G.buy('super', ctx);
+      if (cfg.hold) { assert.ok(r.award && r.award.type === 'trigger'); continue; }
+      assert.ok(r.award && r.award.super, 'super award');
+      const s = G.startFeature(r.award, ctx);
+      assert.ok(s.data.super);
+      let guard = 0;
+      while (s.remaining > 0 && guard++ < 1000) { s.remaining--; G.featureSpin(s, ctx); }
+    }
+  });
+  test(`${cfg.id}: max win is 10,000× or 20,000×`, () => assert.ok([10000, 20000].includes(G.maxWin)));
+}
+for (const id of ['gumdrop', 'comet', 'frosty', 'mochi', 'reef', 'nectar', 'volcano', 'garden']) {
+  test(`${id}: has a Super Buy and a 10,000×/20,000× max win`, () => {
+    const G = SB.ensure(require('../games/' + id + '.js'));
+    const ctx = { bet: 1, rng: K.mulberry32(3), persist: {}, mode: G.modes ? G.modes[0].id : undefined };
+    assert.ok([10000, 20000].includes(G.maxWin));
+    const sb = G.buys(ctx).find((b) => b.super || b.id === 'super' || b.id === 'premium');
+    assert.ok(sb, 'super buy present');
+    const r = G.buy(sb.id, ctx);
+    assert.ok(r.award, 'super buy starts a feature');
+    if (G.__superBuy) {
+      const s = G.startFeature(r.award, ctx);
+      assert.equal(s.superX, SB.X);
+      let guard = 0;
+      while (s.remaining > 0 && guard++ < 200) {
+        const fr = G.featureSpin(s, ctx);
+        if (fr.totalWin > 0) assert.ok(fr.events.some((e) => e.t === 'multiply' && e.mult === SB.X));
+        if (s.kind !== 'lock') s.remaining--;
+      }
+    }
+  });
+}
 console.log(`\n${passed} tests passed`);

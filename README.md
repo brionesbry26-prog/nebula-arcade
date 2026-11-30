@@ -11,7 +11,7 @@ python -m http.server 8765
 
 Then open http://localhost:8765 (the lobby).
 
-## Games (30)
+## Games (38)
 
 **Slots with their own engines** (`play.html?g=<id>`): Gumdrop Galaxy (6×6 line-up pays), Comet Cherries (framed wilds),
 Frosty Fortune (expanding multiplier wilds, 2 modes), Moonlit Mochi (pays anywhere, lanterns), Pixel Reef (cluster pays, Coral Spots),
@@ -36,6 +36,15 @@ Neon Nectar (3×3 classic, Nectar Meter), Volcano Vault (hold & respin), Cloud G
 | Star Scatter | starburst | Pays anywhere, scatter respin |
 | Twin Gems | twins | Twin linked reels |
 | Orbit Orbs | orbit | Pays anywhere, cascades, orb multipliers |
+| Treasure Tide | treasure | Pays anywhere, tumbles, coin meter (coins on symbols add up; multiplier coins multiply the meter) |
+| Titan Forge | forge | Pays anywhere, tumbles, Free Spins multiplier levels 1–4 |
+| Harvest Haul | harvest | Money respins with Add, Multiply and Collect modifiers |
+| Bounty Canyon | bounty | 6 reels (3-4-5-5-4-3), gold frames turn wild, multiplier doubles per cascade to x1024 |
+| Lantern Nights | lantern | 5×5 ways, lantern symbols double the multiplier to x1024 |
+
+**Table games** (`table.html?g=<id>`, maths in `games/table-math.js`): Blackjack 21 (`blackjack`), Royal Baccarat (`baccarat`), Ruby Roulette (`roulette`, European).
+
+Every slot has a Buy and a Super Buy (`games/superbuy.js` adds one to engines that don't have their own), a loading screen showing its max win (10,000× or 20,000×), and its own mascot (`arcade/mascot.js`, drawn as SVG). Bets go from 0.50 up to 5,000.
 
 **Arcade games**: Meteor Plinko (`plinko.html`), Comet Hi-Lo (`hilo.html`), and on `arcade.html?g=<id>`:
 Gem Mines (`mines`), Cosmic Keno (`keno`), Lucky Wheel (`wheel`), Scratch Star (`scratch`), Neon Dice (`dice`).
@@ -64,6 +73,7 @@ Script and style links carry `?v=N`; bump it after editing so browsers don't ser
 node tests/gumdrop.test.js      # Gumdrop rules: 10/12 awards, retrigger, line-up wins, buys
 node tests/mini.test.js         # Plinko tables and Hi-Lo odds
 node tests/arcade.sim.js 20000  # simulate the hand-written slot engines
-node tests/factory.test.js      # every factory slot + arcade-game maths
+node tests/factory.test.js      # every factory slot, Super Buys, arcade-game maths
+node tests/table.test.js        # Blackjack, Baccarat and Roulette rules and returns
 node tests/tune-catalog.js      # re-tune factory slots (feature frequency, pays, buy price)
 ```

@@ -42,7 +42,7 @@
       buy: 60, premium: 310,
     },
   };
-  const CFG = { fsSpins: 10, retrigger: 5, fsScatterW: 1.6, premiumCost: 280, maxWin: 10000, scatterReels: [0, 2, 4] };
+  const CFG = { fsSpins: 10, retrigger: 5, fsScatterW: 1.6, premiumCost: 280, maxWin: 20000, scatterReels: [0, 2, 4] };
   const PAYS = {};
   const BY = {};
   SYMS.concat([WILD]).forEach((s) => { PAYS[s.id] = s.pays; BY[s.id] = s; });

@@ -3,7 +3,7 @@
   'use strict';
   const M = window.ArcadeMath;
   const id = new URLSearchParams(location.search).get('g');
-  const BETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+  const BETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
   const pct = Math.round(M.TARGET * 100);
   const GAMES = {
     mines: { name: 'Gem Mines', tagline: 'Find gems, dodge mines, cash out any time', accent: '#10b981', accent2: '#f43f5e', music: 0.97 },

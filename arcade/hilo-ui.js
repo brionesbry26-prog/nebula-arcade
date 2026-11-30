@@ -13,7 +13,7 @@
       <h3>Keys</h3><p>↑ higher · ↓ lower · S skip · Enter start or cash out. An unfinished round is saved and waits for you.</p>`,
   });
   const { $, fmt } = A;
-  const BETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+  const BETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
   const s = A.data.settings;
   const st = { betIndex: Number.isInteger(s.betIndex) ? s.betIndex : 3, round: A.data.round || null, busy: false };
   const bet = () => (st.round ? st.round.bet : BETS[st.betIndex]);

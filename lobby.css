@@ -45,6 +45,10 @@
 .t1 { font-size: 22cqh; left: 10%; top: 58cqh; }
 .t2 { font-size: 22cqh; right: 10%; top: 14cqh; }
 .game-card:hover .t0 { transform: scale(1.08) rotate(-6deg); }
+.t0.tm { font-size: inherit; width: 62cqh; height: 72cqh; left: calc(50% - 31cqh); top: 18cqh; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45)); animation: m-idle 3.2s ease-in-out infinite; }
+.t0.tm svg { width: 100%; height: 100%; display: block; }
+.game-card:hover .t0.tm { transform: translateY(-4%) scale(1.06); }
+.thumb .gmax { top: 10px; right: 10px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; background: rgba(0, 0, 0, 0.55); color: #fde68a; filter: none; }
 .thumb .gbadge { top: 10px; left: 10px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; background: var(--bg); color: var(--text); filter: none; }
 .info { padding: 12px 14px 14px; }
 .info h3 { margin: 0 0 8px; font-size: 16px; }

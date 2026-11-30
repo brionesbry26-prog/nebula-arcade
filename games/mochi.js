@@ -34,7 +34,7 @@
     scatterPays: [{ n: 6, pay: 60 }, { n: 5, pay: 6 }, { n: 4, pay: 3 }],
     fs: [{ n: 6, spins: 16 }, { n: 5, spins: 14 }, { n: 4, spins: 12 }],
     retrigger: { n: 3, spins: 4 },
-    ante: { cost: 1.25, factor: 1.25 }, buyCost: 80, maxWin: 5000,
+    ante: { cost: 1.25, factor: 1.25 }, buyCost: 80, maxWin: 10000,
   };
   const BY = {};
   SYMS.forEach((s) => (BY[s.id] = s));

@@ -13,7 +13,7 @@
       <h3>Auto</h3><p>Auto ×10 and Auto ×50 drop that many meteors one after another. Tap again to stop.</p>`,
   });
   const { $, fmt } = A;
-  const BETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+  const BETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
   const s = A.data.settings;
   const st = {
     betIndex: Number.isInteger(s.betIndex) ? s.betIndex : 3,

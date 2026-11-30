@@ -9,7 +9,10 @@
   const params = new URLSearchParams(location.search);
   const G = (window.ArcadeGames || {})[params.get('g')];
   if (!G) { document.body.innerHTML = '<p style="color:#fff;padding:20px">Game not found. <a href="index.html" style="color:#57e3ff">Back to lobby</a></p>'; return; }
+  if (window.ArcadeSuperBuy) ArcadeSuperBuy.ensure(G);
 
+  const BETS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+  G.bets = BETS;
   const SPEEDS = [{ name: 'Normal', f: 1 }, { name: 'Quick', f: 0.6 }, { name: 'Turbo', f: 0.3 }];
   const SAVE_KEY = 'arcade.game.' + G.id;
   const $ = (id) => document.getElementById(id);
@@ -19,7 +22,7 @@
   // ---------- saved state ----------
   const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) { return {}; } })();
   const st = {
-    betIndex: Math.min(G.bets.length - 1, saved.settings?.betIndex ?? 2),
+    betIndex: Math.min(BETS.length - 1, saved.settings?.betIndex ?? 3),
     mode: saved.settings?.mode || (G.modes ? G.modes[0].id : null),
     ante: !!saved.settings?.ante && !!G.ante,
     speed: saved.settings?.speed || 0,
@@ -71,6 +74,7 @@
   </header>
   <main class="layout">
     <section class="play">
+      <div id="mascot" class="game-mascot" title="${esc(window.Mascot ? Mascot.name(G.id) : '')}"></div>
       <div id="info" class="info-strip" hidden></div>
       <section class="board-wrap">
         <div id="board" class="board g-${G.id}" role="grid" aria-label="${G.cols} by ${G.rows} reels"></div>
@@ -90,6 +94,7 @@
       </div>
       <div id="cost-line" class="cost-line"></div>
       <button id="btn-spin" class="spin" type="button" aria-label="Spin">Spin</button>
+      <div class="extras">
       <div class="auto-wrap">
         <button id="btn-auto" class="btn-secondary" type="button" aria-haspopup="true" aria-expanded="false">Autoplay</button>
         <div id="auto-menu" class="auto-menu" hidden>
@@ -101,9 +106,19 @@
       </div>
       <div id="modes" class="modes" hidden></div>
       <div id="buys" class="buys"></div>
+      </div>
     </aside>
   </main>
-  <p class="fine">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</p>
+  <p class="fine game-fine">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</p>
+  <div id="splash" class="splash" role="status" aria-label="Loading ${esc(G.name)}">
+    <div class="splash-inner">
+      <div id="splash-mascot" class="splash-mascot"></div>
+      <h2>${esc(G.name)}</h2>
+      <div class="splash-max">WIN UP TO <b>${G.maxWin.toLocaleString('en-US')}×</b></div>
+      <div class="splash-bar"><i></i></div>
+      <p>${esc(G.tagline)}</p>
+    </div>
+  </div>
   <div id="announce" class="announce" hidden></div>
   <div id="banner" class="banner" hidden></div>
   <div id="confetti" class="confetti" aria-hidden="true"></div>
@@ -334,7 +349,7 @@
     const buys = G.buys(c);
     const buyHtml = buys.map((b) => {
       const off = st.ante ? `Off while ${G.ante.name} is on` : b.disabled || '';
-      return `<button class="buy" type="button" data-buy="${b.id}" ${!idle || off ? 'disabled' : ''}>${esc(b.label)}<small>${off ? esc(off) : fmt(b.cost * G.bets[st.betIndex])}</small></button>`;
+      return `<button class="buy${b.super || b.id === 'super' || b.id === 'premium' ? ' super' : ''}" type="button" data-buy="${b.id}" ${!idle || off ? 'disabled' : ''}>${esc(b.label)}<small>${off ? esc(off) : fmt(b.cost * G.bets[st.betIndex])}</small></button>`;
     }).join('');
     const anteHtml = G.ante ? `<button id="btn-ante" class="ante" type="button" aria-pressed="${st.ante}" ${idle ? '' : 'disabled'}>${esc(G.ante.name)}<small>${st.ante ? 'On' : 'Off'} · ${esc(G.ante.desc)}</small></button>` : '';
     $('buys').innerHTML = anteHtml + buyHtml;
@@ -443,14 +458,14 @@
   }
 
   // ---------- event player ----------
-  async function flyTo(cells, values, targetEl, onEach) {
+  async function flyTo(cells, values, targetEl, onEach, labels) {
     for (let i = 0; i < cells.length; i++) {
       const [c, r] = cells[i];
       const from = centerOf(cellEls[c][r]), to = centerOf(targetEl);
       cellEls[c][r].classList.add('mult-hit');
       const f = document.createElement('div');
       f.className = 'flyer';
-      f.textContent = 'x' + values[i];
+      f.textContent = labels ? labels[i] : 'x' + values[i];
       $('fx').appendChild(f);
       const w = f.offsetWidth, h = f.offsetHeight;
       SFX.collect(i);
@@ -501,10 +516,12 @@
         case 'collect': {
           const target = ev.target === 'spin' ? $('spin-mult') : document.querySelector(`.info-item[data-key="${ev.target}"] b`) || $('spin-mult');
           if (ev.target === 'spin') { target.hidden = false; }
+          const cash = ev.unit === 'cash';
+          const show = (v) => (cash ? K.round2(v) + '×' : 'x' + v);
           let running = ev.total - ev.values.reduce((a, b) => a + b, 0);
-          if (ev.target === 'spin') target.textContent = 'x' + running;
-          say('Collecting multipliers…');
-          await flyTo(ev.cells, ev.values, target, (i) => { running += ev.values[i]; target.textContent = 'x' + running; bump(target); });
+          if (ev.target === 'spin') target.textContent = show(running);
+          say(cash ? 'Coins into the meter…' : 'Collecting multipliers…');
+          await flyTo(ev.cells, ev.values, target, (i) => { running += ev.values[i]; target.textContent = show(running); bump(target); }, ev.labels);
           break;
         }
         case 'multiply': {
@@ -547,7 +564,8 @@
             tone(N(7 + (i % 12)), 0, 0.12, 'triangle', 0.1);
             await sleep(160);
           }
-          spinWin = ev.total;
+          if (!ev.cells.length) { $('reveal-sub').innerHTML = `<b>${fmt(ev.total)}</b>`; tone(N(12), 0, 0.3, 'triangle', 0.12); await sleep(700); }
+          spinWin = ev.add ? K.round2(spinWin + ev.total) : ev.total;
           showWin();
           SFX.coins(2);
           await sleep(900);
@@ -627,6 +645,7 @@
     await playEvents(result.events, 0);
     let win = Math.min(result.totalWin, cap);
     $('last-win').textContent = fmt(win);
+    mascot.react(win >= b * 15 ? 'big' : win > 0 ? 'win' : result.award ? 'bonus' : 'idle');
     if (win > 0) {
       Wallet.add(win);
       const parts = `Spin won <b>${fmt(win)}</b>`;
@@ -652,6 +671,7 @@
   /** Bonus intro: scatters fly in, the screen dims, a 3D card flips in and the spin count rolls up, with a bell. */
   async function announceFeature(a) {
     const tier = a.tier || 'big';
+    mascot.react('bonus');
     board.classList.add('dim');
     await flyScatters();
     if (tier === 'mega') { SFX.mega(); coinRain(30); confetti(60); } else if (tier === 'super') { SFX.jackpot(0.9); confetti(40); } else { SFX.jackpot(1); confetti(45); }
@@ -667,6 +687,7 @@
 
   /** Retrigger: extra spins are added to the ones left, with their own bell and card. */
   async function announceRetrigger(award, from, to) {
+    mascot.react('bonus');
     SFX.retrigger();
     confetti(36);
     const p = showCard('retrigger', `<div class="badge">BONUS RETRIGGERED</div>
@@ -861,6 +882,11 @@
     if (e.code === 'Space' && !st.busy && !st.session && $('announce').hidden && !document.querySelector('dialog[open]') && e.target === document.body) { e.preventDefault(); spin(); }
   });
   window.addEventListener('resize', () => { if (!$('paylines').innerHTML) return; $('paylines').innerHTML = ''; });
+
+  // ---------- mascot & splash ----------
+  const mascot = window.Mascot ? Mascot.mount($('mascot'), G.id) : { react() {} };
+  if (window.Mascot) Mascot.mount($('splash-mascot'), G.id);
+  setTimeout(() => { $('splash').classList.add('gone'); setTimeout(() => $('splash').remove(), 600); }, 1700);
 
   // ---------- start ----------
   renderGrid(G.idleGrid(Math.random), 'drop');

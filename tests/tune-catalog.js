@@ -32,10 +32,10 @@ function sim(cfg, N, seed) {
   }
   return { rtp: (base + feat) / N, base: base / N, feat: feat / N, freq: trig ? N / trig : Infinity };
 }
-function buyValue(cfg, M, seed) {
+function buyValue(cfg, M, seed, which = 0) {
   const G = F.make(cfg);
   const ctx = { bet: 1, rng: K.mulberry32(seed), persist: {} };
-  const id = G.buys(ctx)[0].id;
+  const id = G.buys(ctx)[which].id;
   let tot = 0;
   for (let i = 0; i < M; i++) {
     const r = G.buy(id, ctx);
@@ -51,7 +51,7 @@ const list = require('../games/catalog.js');
 const BASE_SHARE = 0.63; // the rest of TARGET_RTP comes from features
 for (const cfg of list) {
   if (only && cfg.id !== only) continue;
-  const t = cfg.tune = { pay: 1, fs: 1, sc: 1, buy: 100 };
+  const t = cfg.tune = { pay: 1, fs: 1, sc: 1, buy: 100, superBuy: 300 };
   const minN = cfg.hold ? cfg.hold.trigger : cfg.wheel ? cfg.wheel.trigger : Math.min(...cfg.scatter.triggers.map((x) => x.n));
   const k = cfg.hold ? 4 : minN; // how steeply frequency follows the weight
   for (let it = 0; it < 4; it++) {
@@ -68,10 +68,11 @@ for (const cfg of list) {
   }
   const final = sim(cfg, cfg.orbs ? 150000 : 60000, 777);
   t.buy = Math.max(10, Math.round(buyValue(cfg, 2500, 99) / TARGET_RTP));
-  for (const key of ['pay', 'fs', 'sc']) t[key] = Math.round(t[key] * 1000) / 1000;
-  console.log(`${cfg.id.padEnd(10)} RTP ${(final.rtp * 100).toFixed(1)}%  base ${(final.base * 100).toFixed(1)}%  feature ${(final.feat * 100).toFixed(1)}%  1 in ${Math.round(final.freq)}  →  pay ${t.pay}  fs ${t.fs}  sc ${t.sc}  buy ${t.buy}`);
-  const re = new RegExp("(id: '" + cfg.id + "'" + String.raw`[\s\S]*?tune: \{ )[^}]*?( \})`);
+  t.superBuy = Math.max(t.buy * 2, Math.round(buyValue(cfg, 2000, 98, 1) / TARGET_RTP));
+  for (const key of ['pay', 'fs', 'sc']) t[key] = Number(t[key].toPrecision(4));
+  console.log(`${cfg.id.padEnd(10)} RTP ${(final.rtp * 100).toFixed(1)}%  base ${(final.base * 100).toFixed(1)}%  feature ${(final.feat * 100).toFixed(1)}%  1 in ${Math.round(final.freq)}  →  pay ${t.pay}  fs ${t.fs}  sc ${t.sc}  buy ${t.buy}  super ${t.superBuy}`);
+  const re = new RegExp("(id: '" + cfg.id + "', name:" + String.raw`[\s\S]*?tune: \{ )[^}]*?( \})`);
   if (!re.test(src)) throw new Error('could not find tune line for ' + cfg.id);
-  src = src.replace(re, `$1pay: ${t.pay}, fs: ${t.fs}, sc: ${t.sc}, buy: ${t.buy}$2`);
+  src = src.replace(re, `$1pay: ${t.pay}, fs: ${t.fs}, sc: ${t.sc}, buy: ${t.buy}, superBuy: ${t.superBuy}$2`);
 }
 fs.writeFileSync(FILE, src);

@@ -29,7 +29,7 @@
     triggers: [{ min: 5, max: Infinity, spins: 12, tier: 'mega' }, { min: 4, max: 4, spins: 10, tier: 'big' }],
     retrigger: { min: 3, spins: 5 },
     orbit: { free: { start: 2, step: 3 }, super: { start: 15, step: 5 }, cap: 500 },
-    ante: { cost: 1.25, factor: 1.25 }, buyCost: 100, superCost: 360, superSpins: 10, maxWin: 5000, payScale: 2.4,
+    ante: { cost: 1.25, factor: 1.25 }, buyCost: 100, superCost: 360, superSpins: 10, maxWin: 20000, payScale: 2.4,
   };
   const BY = {};
   SYMS.forEach((s) => (BY[s.id] = s));

@@ -25,7 +25,7 @@
   const SCATTER = { id: 'cloud', icon: '☁️', tint: '#e8f4ff' };
   const CFG = {
     wildW: 1.6, scatterW: 1.25, fsScatterW: 1.0, heights: [{ h: 2, weight: 10 }, { h: 3, weight: 20 }, { h: 4, weight: 24 }, { h: 5, weight: 22 }, { h: 6, weight: 14 }, { h: 7, weight: 10 }],
-    fs: { min: 4, base: 12, perExtra: 2 }, retrigger: { min: 3, base: 4, perExtra: 2 }, buyCost: 50, maxWin: 10000, payScale: 0.16,
+    fs: { min: 4, base: 12, perExtra: 2 }, retrigger: { min: 3, base: 4, perExtra: 2 }, buyCost: 50, maxWin: 20000, payScale: 0.16,
   };
   const PAYS = {};
   const BY = {};

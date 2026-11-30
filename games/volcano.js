@@ -32,7 +32,7 @@
     { v: '10', weight: 40 }, { v: '15', weight: 22 }, { v: '25', weight: 10 },
     { v: 'MINI', weight: 6 }, { v: 'MINOR', weight: 2 }, { v: 'MAJOR', weight: 0.4 },
   ];
-  const CFG = { wildW: 2.2, coinW: 6.6, trigger: 6, respins: 3, respinCoin: 0.085, magma: 0.004, buyCost: 86, maxWin: 5000 };
+  const CFG = { wildW: 2.2, coinW: 6.6, trigger: 6, respins: 3, respinCoin: 0.085, magma: 0.004, buyCost: 86, maxWin: 10000 };
   const PAYS = {};
   const BY = {};
   SYMS.concat([WILD]).forEach((s) => { PAYS[s.id] = s.pays; BY[s.id] = s; });

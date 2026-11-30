@@ -27,7 +27,7 @@
   const CFG = {
     wildW: 1.2, fsWildW: 2.6, scatterW: 0.42, fsScatterW: 0.36, maxSpot: 128,
     fs: [{ n: 5, spins: 15 }, { n: 4, spins: 12 }, { n: 3, spins: 10 }], retrigger: { n: 3, spins: 5 },
-    buyCost: 72, maxWin: 5000,
+    buyCost: 72, maxWin: 10000,
   };
   const BY = {};
   SYMS.forEach((s) => (BY[s.id] = s));
