@@ -5,32 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d12" />
   <title>Nebula Arcade</title>
-  <link rel="stylesheet" href="arcade/base.css?v=2" />
-  <link rel="stylesheet" href="wallet.css?v=8" />
-  <link rel="stylesheet" href="arcade/shell.css?v=4" />
+  <link rel="stylesheet" href="arcade/base.css?v=3" />
+  <link rel="stylesheet" href="wallet.css?v=9" />
+  <link rel="stylesheet" href="arcade/shell.css?v=5" />
 </head>
 <body>
   <script src="arcade/ads.js?v=1"></script>
   <script src="wallet.js?v=9"></script>
   <script src="arcade/slotkit.js?v=1"></script>
-  <script src="arcade/sound.js?v=1"></script>
+  <script src="arcade/sound.js?v=2"></script>
   <script>
     // load the engine named in ?g= (only known games), then the shell
     (function () {
-      var GAMES = ['gumdrop', 'comet', 'frosty', 'mochi', 'reef', 'nectar', 'volcano', 'garden'];
+      var v = '?v=11';
+      var OWN = ['gumdrop', 'comet', 'frosty', 'mochi', 'reef', 'nectar', 'volcano', 'garden'];
+      var FACTORY = ['clover', 'scroll', 'pearls', 'trail', 'mine', 'aurora', 'bloom', 'storm', 'carnival', 'rails', 'retro', 'pirate', 'starburst', 'twins', 'orbit'];
       var id = new URLSearchParams(location.search).get('g');
-      if (GAMES.indexOf(id) < 0) { location.replace('index.html'); return; }
-      var v = '?v=7';
-      var eng = document.createElement('script');
-      eng.src = 'games/' + id + '.js' + v;
-      eng.onload = function () {
-        var shell = document.createElement('script');
-        shell.src = 'arcade/shell.js' + v;
-        // the shell builds the page, then the age gate and cookie banner go on top
-        shell.onload = function () { var gate = document.createElement('script'); gate.src = 'arcade/gate.js?v=2'; document.body.appendChild(gate); };
-        document.body.appendChild(shell);
-      };
-      document.body.appendChild(eng);
+      var files = OWN.indexOf(id) >= 0 ? ['games/' + id + '.js'] : FACTORY.indexOf(id) >= 0 ? ['games/factory.js', 'games/catalog.js'] : null;
+      if (!files) { location.replace('index.html'); return; }
+      files = files.concat(['arcade/shell.js']);
+      (function next() {
+        var src = files.shift();
+        if (!src) { var gate = document.createElement('script'); gate.src = 'arcade/gate.js?v=3'; document.body.appendChild(gate); return; }
+        var el = document.createElement('script');
+        el.src = src + v;
+        el.onload = next;
+        document.body.appendChild(el);
+      })();
     })();
   </script>
 </body>

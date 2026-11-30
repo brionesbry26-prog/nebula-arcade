@@ -33,16 +33,16 @@
       name: 'Blizzard', desc: 'Free Spins come more often; multipliers are smaller.',
       scatterW: 3.5, wildW: 1.5, fsWildW: 0.6,
       mults: [{ v: 2, weight: 30 }, { v: 3, weight: 24 }, { v: 4, weight: 16 }, { v: 5, weight: 12 }, { v: 6, weight: 8 }, { v: 8, weight: 5 }, { v: 10, weight: 3 }, { v: 15, weight: 1.5 }, { v: 25, weight: 0.5 }],
-      buy: 38, premium: 160,
+      buy: 27, premium: 136,
     },
     glacier: {
       name: 'Glacier', desc: 'Free Spins are rarer; multipliers are much bigger.',
       scatterW: 2.8, wildW: 1.5, fsWildW: 0.6,
       mults: [{ v: 2, weight: 18 }, { v: 3, weight: 16 }, { v: 5, weight: 14 }, { v: 8, weight: 12 }, { v: 10, weight: 10 }, { v: 15, weight: 8 }, { v: 25, weight: 6 }, { v: 50, weight: 3 }, { v: 100, weight: 1 }],
-      buy: 105, premium: 380,
+      buy: 60, premium: 310,
     },
   };
-  const CFG = { fsSpins: 10, premiumCost: 280, maxWin: 10000, scatterReels: [0, 2, 4] };
+  const CFG = { fsSpins: 10, retrigger: 5, fsScatterW: 1.6, premiumCost: 280, maxWin: 10000, scatterReels: [0, 2, 4] };
   const PAYS = {};
   const BY = {};
   SYMS.concat([WILD]).forEach((s) => { PAYS[s.id] = s.pays; BY[s.id] = s; });
@@ -57,7 +57,7 @@
   function reelItems(c, m, phase) {
     const items = SYMS.map((s) => ({ id: s.id, weight: s.w }));
     items.push({ id: 'wild', weight: phase === 'base' ? m.wildW : m.fsWildW });
-    if (phase === 'base' && CFG.scatterReels.includes(c)) items.push({ id: 'scatter', weight: m.scatterW });
+    if (CFG.scatterReels.includes(c)) items.push({ id: 'scatter', weight: phase === 'base' ? m.scatterW : CFG.fsScatterW });
     return items;
   }
 
@@ -118,8 +118,13 @@
       });
     }
     let award = null;
+    const scAll = K.count(grid, isScatter);
+    if (phase !== 'base' && scAll.n >= 3) {
+      events.push({ t: 'scatter', cells: scAll.cells });
+      award = { type: 'retrigger', spins: CFG.retrigger, scatters: scAll.n };
+    }
     if (phase === 'base') {
-      const sc = K.count(grid, isScatter);
+      const sc = scAll;
       if (sc.n >= 3) {
         events.push({ t: 'scatter', cells: sc.cells });
         award = { type: 'trigger', spins: CFG.fsSpins, tier: ctx.mode === 'glacier' ? 'super' : 'big', scatters: 3, title: `${CFG.fsSpins} FREE SPINS`, sub: `${m.name} mode · expanded wilds stay for the whole round`, premium: !!opts.premium };
@@ -161,7 +166,9 @@
       session.remaining -= 1;
       session.played += 1;
       const forceWild = session.data.premium && session.played === 1;
-      return play(ctx, 'free', session, { forceWild });
+      const res = play(ctx, 'free', session, { forceWild });
+      if (res.award) session.remaining += res.award.spins;
+      return res;
     },
     featureHud(session) {
       const s = session.data.sticky.filter(Boolean);
@@ -182,8 +189,8 @@
         <li><b>Glacier</b>: Free Spins rarer. Multipliers: ${list(MODES.glacier)}.</li></ul>
         <p>You are playing <b>${m.name}</b>.</p>
         <h3>🏔️ Free Spins</h3>
-        <p>🏔️ lands on reels 1, 3 and 5 in the base game only. 3 of them award ${CFG.fsSpins} Free Spins. Every wild that expands during the round
-        stays on its reel, with its multiplier, until the round ends. The feature cannot be retriggered.</p>
+        <p>🏔️ lands on reels 1, 3 and 5. 3 of them award ${CFG.fsSpins} Free Spins. Every wild that expands during the round
+        stays on its reel, with its multiplier, until the round ends. 3 🏔️ during Free Spins add ${CFG.retrigger} more spins.</p>
         <h3>Buy</h3>
         <ul><li>Buy Free Spins: ${MODES.blizzard.buy}× bet in Blizzard, ${MODES.glacier.buy}× bet in Glacier.</li>
         <li>Premium Buy: ${MODES.blizzard.premium}× bet in Blizzard, ${MODES.glacier.premium}× bet in Glacier. A Frost Wild is guaranteed to expand on the first free spin.</li></ul>

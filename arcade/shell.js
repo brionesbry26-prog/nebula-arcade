@@ -125,17 +125,18 @@
   const stopMusic = () => snd.stopMusic();
   const N = (s) => 523.25 * Math.pow(2, s / 12);
   const SFX = {
-    spin() { tone(N(-12), 0, 0.08, 'square', 0.04); },
-    stop(i) { tone(N(-17 + i), 0, 0.07, 'sine', 0.08); },
-    land() { tone(N(-17), 0, 0.06, 'sine', 0.05); },
-    win(i) { tone(N(4 + i * 2), 0, 0.12); tone(N(9 + i * 2), 0.08, 0.18); },
-    pop(i) { sample('pop', { vol: 0.9, rate: 1 + Math.min(i, 6) * 0.06 }); },
-    collect(i) { sample('pop', { vol: 0.7, rate: 1.25 + i * 0.08 }); },
-    coins(sec) { sample('coins', { vol: 0.75, maxDur: sec }); },
-    magic() { [0, 7, 12, 19].forEach((s, i) => tone(N(s), i * 0.06, 0.3, 'sine', 0.1)); },
-    scatter() { [12, 16, 19, 24].forEach((s, i) => tone(N(s), i * 0.05, 0.25, 'sine', 0.1)); },
-    jackpot(rate = 1) { sample('jackpot', { vol: 0.9, rate }); },
-    mega() { sample('jackpot', { vol: 0.9, rate: 1.12 }); [0, 4, 7, 12, 16].forEach((s, i) => tone(N(s), 0.9 + i * 0.08, 0.25, 'sawtooth', 0.05)); },
+    spin() { snd.play('reel'); },
+    stop(i) { snd.play('thock', { i }); },
+    land() { snd.play('thock', { i: 2, vol: 0.6 }); },
+    win(i) { snd.play('marimba', { m: 72 + Math.min(i, 8) * 2 }); snd.play('chime', { vol: 0.5 }); },
+    pop(i) { snd.play('pop', { rate: 1 + Math.min(i, 6) * 0.08 }); },
+    collect(i) { snd.play('clink', { i }); },
+    coins(sec) { snd.play('coins', { maxDur: sec }); },
+    magic() { snd.play('chime'); },
+    scatter() { snd.play('bell', { vol: 0.7, f: 1046 }); },
+    jackpot(rate = 1) { snd.play('bonus', { rate }); },
+    mega() { snd.play('bigbonus'); },
+    retrigger() { snd.play('retrigger'); },
   };
 
   // ---------- board ----------
@@ -382,18 +383,19 @@
   function countUp(el, from, to, ms, render) {
     return new Promise((resolve) => {
       const dur = Math.max(1, ms * speed()), t0 = performance.now();
-      const tick = (now) => {
-        const p = Math.min(1, (now - t0) / dur);
-        el.innerHTML = render(p >= 1 ? to : from + (to - from) * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(tick); else resolve();
+      // timer-driven (not requestAnimationFrame) so it also finishes in a background tab
+      const tick = () => {
+        const p = Math.min(1, (performance.now() - t0) / dur);
+        if (el) el.innerHTML = render(p >= 1 ? to : from + (to - from) * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) setTimeout(tick, 33); else resolve();
       };
-      requestAnimationFrame(tick);
+      tick();
     });
   }
   function showCard(tier, html, holdMs) {
     const el = $('announce');
     el.className = 'announce tier-' + tier;
-    el.innerHTML = (tier === 'mega' ? '<div class="rays"></div>' : '') + `<div class="card" role="alertdialog">${html}<div class="tap">Click to continue</div></div>`;
+    el.innerHTML = (tier !== 'summary' ? '<div class="rays"></div>' : '') + `<div class="card" role="alertdialog">${html}<div class="tap">Click to continue</div></div>`;
     el.hidden = false;
     const hold = autoOn() && st.auto.skip ? Math.min(holdMs, 1800) : holdMs * Math.max(speed(), 0.6);
     return new Promise((resolve) => {
@@ -410,6 +412,34 @@
     el.hidden = false;
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     return sleep(1900).then(() => (el.hidden = true));
+  }
+
+  // ---------- prize wheel ----------
+  function spinWheel(segments, index) {
+    return new Promise((resolve) => {
+      const n = segments.length, seg = 360 / n;
+      const colors = [th.edge, '#1f2533', th.edge2, '#2a3142'];
+      const wrap = document.createElement('div');
+      wrap.className = 'wheel-overlay';
+      wrap.innerHTML = `<div class="wheel-box"><div class="wheel-pointer">▼</div>
+        <div class="wheel" style="background: conic-gradient(${segments.map((_, i) => `${colors[i % colors.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',')})">
+        ${segments.map((l, i) => `<span style="transform: rotate(${i * seg + seg / 2}deg)"><b style="${i % 2 === 0 ? '' : 'color:#fff'}">${esc(l)}</b></span>`).join('')}
+        <i class="wheel-hub">🎡</i></div><div class="wheel-label">Spinning…</div></div>`;
+      document.body.appendChild(wrap);
+      const wheel = wrap.querySelector('.wheel');
+      SFX.jackpot(1.05);
+      const turn = 360 * 5 + (360 - (index * seg + seg / 2));
+      requestAnimationFrame(() => requestAnimationFrame(() => { wheel.style.transform = `rotate(${turn}deg)`; }));
+      let ticks = 0;
+      const tick = setInterval(() => { if (ticks++ < 30) snd.play('thock', { i: ticks % 6, vol: 0.4 }); }, 110);
+      setTimeout(() => {
+        clearInterval(tick);
+        wrap.querySelector('.wheel-label').innerHTML = `<b>${esc(segments[index])}</b>`;
+        wrap.classList.add('done');
+        snd.play('bell', { f: 988 });
+        setTimeout(() => { wrap.remove(); resolve(segments[index]); }, 1500 * Math.max(speed(), 0.6));
+      }, 3800);
+    });
   }
 
   // ---------- event player ----------
@@ -506,7 +536,7 @@
         case 'jackpot': SFX.jackpot(1.05); confetti(50); await banner(`${esc(ev.name)} JACKPOT<small>+${fmt(ev.amount)}</small>`); break;
         case 'tally': {
           const rv = $('reveal');
-          $('reveal-top').textContent = 'LAVA LOCK';
+          $('reveal-top').textContent = ev.title || 'LAVA LOCK';
           rv.hidden = false;
           let sum = 0;
           for (let i = 0; i < ev.cells.length; i++) {
@@ -524,6 +554,12 @@
           rv.hidden = true;
           break;
         }
+        case 'msg': say(esc(ev.text)); break;
+        case 'wheel': {
+          const prize = await spinWheel(ev.segments, ev.index);
+          say(`Wheel: <b>${esc(prize)}</b>`);
+          break;
+        }
         default: break;
       }
     }
@@ -536,15 +572,53 @@
     st.history.unshift({ at: Date.now(), type, bet: betAmount, cost, win });
     st.history = st.history.slice(0, 40);
   }
+  // 3D coins tumbling down the screen
+  function coinRain(n) {
+    const box = $('confetti');
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i');
+      c.className = 'coin3d';
+      c.textContent = '🪙';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.setProperty('--t', 1.6 + Math.random() * 1.6 + 's');
+      c.style.setProperty('--delay', Math.random() * 0.9 + 's');
+      c.style.setProperty('--dx', (Math.random() - 0.5) * 160 + 'px');
+      c.style.setProperty('--s', 0.7 + Math.random() * 0.8);
+      box.appendChild(c);
+    }
+    setTimeout(() => box.querySelectorAll('.coin3d').forEach((c) => c.remove()), 4200);
+  }
   async function bigWin(win, b) {
     const x = win / b;
     if (x < 15) return;
     const tier = x >= 100 ? 'EPIC WIN' : x >= 40 ? 'MEGA WIN' : 'BIG WIN';
     SFX.coins(4);
-    confetti(x >= 40 ? 80 : 50);
-    const p = showCard(x >= 40 ? 'mega' : 'big', `<div class="kicker">${tier}</div><div class="count" id="bw">0.00</div><div class="label">${(x).toFixed(1)}× bet</div>`, 4200);
-    countUp($('bw'), 0, win, 1800, (v) => fmt(v));
+    if (x >= 40) SFX.mega(); else SFX.jackpot(1.1);
+    coinRain(x >= 40 ? 60 : 36);
+    const p = showCard(x >= 40 ? 'mega' : 'big', `<div class="badge">${tier}</div><div class="count roll" id="bw">0.00</div><div class="label">${x.toFixed(1)}× bet</div>`, 4400);
+    countUp($('bw'), 0, win, 2000, (v) => fmt(v));
     await p;
+  }
+
+  /** Scatter symbols lift off the reels and fly to the middle of the screen. */
+  async function flyScatters() {
+    const hits = [...document.querySelectorAll('.cell.scatter-hit')];
+    if (!hits.length) return;
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    const anims = hits.map((el, i) => {
+      const from = centerOf(el);
+      const f = document.createElement('div');
+      f.className = 'fly-sym';
+      f.textContent = el.querySelector('.sym').textContent;
+      $('fx').appendChild(f);
+      return f.animate([
+        { transform: `translate(${from.x}px, ${from.y}px) translate(-50%, -50%) scale(1) rotateY(0deg)`, opacity: 1 },
+        { transform: `translate(${(from.x + cx) / 2}px, ${Math.min(from.y, cy) - 80}px) translate(-50%, -50%) scale(1.6) rotateY(180deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${cx}px, ${cy}px) translate(-50%, -50%) scale(0.4) rotateY(360deg)`, opacity: 0 },
+      ], { duration: 900 * Math.max(speed(), 0.6), delay: i * 70, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished.then(() => f.remove()).catch(() => f.remove());
+    });
+    SFX.scatter();
+    await Promise.all(anims);
   }
 
   async function runBase(result, cost, type) {
@@ -575,10 +649,33 @@
     }
   }
 
-  function announceFeature(a) {
+  /** Bonus intro: scatters fly in, the screen dims, a 3D card flips in and the spin count rolls up, with a bell. */
+  async function announceFeature(a) {
     const tier = a.tier || 'big';
-    if (tier === 'mega') { SFX.mega(); confetti(90); } else if (tier === 'super') { SFX.jackpot(0.9); confetti(40); } else { SFX.jackpot(1); confetti(60); }
-    return showCard(tier, `${tier === 'mega' ? '<div class="badge">MEGA BONUS</div>' : ''}<div class="kicker">${esc(a.sub || '')}</div><div class="count">${esc(a.spins)}</div><div class="label">${esc(a.title)}</div>`, tier === 'mega' ? 5000 : 3800);
+    board.classList.add('dim');
+    await flyScatters();
+    if (tier === 'mega') { SFX.mega(); coinRain(30); confetti(60); } else if (tier === 'super') { SFX.jackpot(0.9); confetti(40); } else { SFX.jackpot(1); confetti(45); }
+    const p = showCard(tier, `<div class="badge">${tier === 'mega' ? 'MEGA BONUS' : tier === 'super' ? 'SUPER BONUS' : tier === 'lock' ? 'BONUS' : 'BONUS'}</div>
+      <div class="kicker">${esc(a.sub || '')}</div><div class="count roll" id="fs-count">0</div><div class="label">${esc(a.title)}</div>`, tier === 'mega' ? 5200 : 4200);
+    countUp($('fs-count'), 0, a.spins, 900, (v) => String(Math.round(v)));
+    await p;
+    board.classList.remove('dim');
+    board.classList.remove('feature-enter');
+    void board.offsetWidth;
+    board.classList.add('feature-enter');
+  }
+
+  /** Retrigger: extra spins are added to the ones left, with their own bell and card. */
+  async function announceRetrigger(award, from, to) {
+    SFX.retrigger();
+    confetti(36);
+    const p = showCard('retrigger', `<div class="badge">BONUS RETRIGGERED</div>
+      <div class="kicker">${award.scatters ? award.scatters + ' scatters landed' : 'Extra spins'}</div>
+      <div class="count roll" id="rt-count">+0</div><div class="label">${esc((st.session && st.session.s.label) || 'Free Spins')}</div>
+      <div class="sub">Added to your spins: <b id="rt-left">${from}</b> → <b>${to}</b> left</div>`, 3200);
+    countUp($('rt-count'), 0, award.spins, 700, (v) => '+' + Math.round(v));
+    countUp($('rt-left'), from, to, 900, (v) => String(Math.round(v)));
+    await p;
   }
 
   async function runFeature(resumed) {
@@ -586,7 +683,8 @@
     const s = S.s;
     const cap = G.maxWin * S.bet;
     if (resumed) await showCard('summary', `<div class="kicker">Welcome back</div><div class="count">${s.remaining}</div><div class="label">${esc(s.label || 'Free Spins')} to go</div><div class="sub">Feature win so far ${fmt(s.totalWin)}</div>`, 3500);
-    if (G.featureGrid) renderGrid(G.featureGrid(s), 'none');
+    const startGrid = G.featureGrid ? G.featureGrid(s) : null;
+    if (startGrid) renderGrid(startGrid, 'none');
     renderInfo();
     $('last-win').textContent = fmt(s.totalWin);
     while (s.remaining > 0 && !s.done) {
@@ -601,24 +699,30 @@
       st.shownRemaining = s.remaining;
       renderInfo();
       $('last-win').textContent = fmt(s.totalWin);
-      if (res.award && res.award.type === 'retrigger' && !s.done) {
+      if (res.award && (res.award.type === 'retrigger' || res.award.type === 'trigger') && !s.done) {
+        // spins were already added by the engine; show the old → new count
+        const from = Math.max(0, s.remaining - res.award.spins);
+        st.shownRemaining = from;
+        renderInfo();
+        await announceRetrigger(res.award, from, s.remaining);
+        st.shownRemaining = s.remaining;
+        renderInfo();
         bump(document.querySelector('.info-item[data-key="remaining"] b'));
-        SFX.magic();
-        confetti(30);
-        await banner(`+${res.award.spins} FREE SPINS<small>added to your remaining spins</small>`);
       }
       save();
       await sleep(350);
     }
-    if (s.totalWin > 0) { SFX.coins(0); confetti(40); }
-    await showCard('summary', `<div class="kicker">Feature complete</div><div class="count">${fmt(s.totalWin)}</div><div class="label">TOTAL WIN</div><div class="sub">${s.played} spins · ${(s.totalWin / S.bet).toFixed(1)}× bet</div>`, 4000);
+    if (s.totalWin > 0) { SFX.coins(0); coinRain(40); }
+    const sum = showCard('summary', `<div class="badge">FEATURE COMPLETE</div><div class="count roll" id="sum-count">0.00</div><div class="label">TOTAL WIN</div><div class="sub">${s.played} spins · ${(s.totalWin / S.bet).toFixed(1)}× bet</div>`, 4400);
+    countUp($('sum-count'), 0, s.totalWin, 1600, (v) => fmt(v));
+    await sum;
     Wallet.add(s.totalWin);
     record('feature', S.bet, s.totalWin, 0);
     say(`Feature paid <b>${fmt(s.totalWin)}</b>`);
     st.session = null;
     save();
     renderInfo();
-    if (G.idleGrid && G.featureGrid) renderGrid(G.idleGrid(Math.random), 'none');
+    if (startGrid) renderGrid(G.idleGrid(Math.random), 'none');
   }
 
   async function guarded(fn) {
@@ -769,5 +873,5 @@
     updateHUD();
     guarded(() => runFeature(true));
   }
-  window.__arcade = { st, G, playEvents, ctx };
+  window.__arcade = { st, G, playEvents, ctx, announceRetrigger, announceFeature };
 })();
