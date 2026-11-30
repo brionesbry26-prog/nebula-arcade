@@ -74,6 +74,7 @@
   </header>
   <main class="layout">
     <section class="play">
+      <div class="title-banner"><h2>${esc(G.name)}</h2><p>WIN UP TO <b>${G.maxWin.toLocaleString('en-US')}×</b> BET</p></div>
       <div id="mascot" class="game-mascot" title="${esc(window.Mascot ? Mascot.name(G.id) : '')}"></div>
       <div id="info" class="info-strip" hidden></div>
       <section class="board-wrap">
@@ -82,34 +83,32 @@
         <div id="spin-mult" class="spin-mult" hidden>x0</div>
         <div id="reveal" class="reveal" hidden><div id="reveal-top" class="reveal-top"></div><div id="reveal-sub" class="reveal-sub"></div></div>
       </section>
-      <div id="message" class="message" aria-live="polite">${esc(G.tagline)}</div>
+      <div id="message" class="message" aria-live="polite">Place your bets!</div>
     </section>
     <aside class="panel">
       <div class="readout">
         <div class="stat"><span id="win-label">Win</span><b id="last-win">0.00</b></div>
-        <div class="stat bet">
-          <span>Bet</span>
-          <div class="stepper"><button id="bet-down" type="button" aria-label="Lower bet">−</button><b id="bet">0.00</b><button id="bet-up" type="button" aria-label="Raise bet">+</button></div>
-        </div>
+        <div class="stat bet"><span>Bet</span><b id="bet">0.00</b></div>
       </div>
       <div id="cost-line" class="cost-line"></div>
-      <button id="btn-spin" class="spin" type="button" aria-label="Spin">Spin</button>
-      <div class="extras">
-      <div class="auto-wrap">
-        <button id="btn-auto" class="btn-secondary" type="button" aria-haspopup="true" aria-expanded="false">Autoplay</button>
-        <div id="auto-menu" class="auto-menu" hidden>
-          <div class="auto-title">Number of spins</div>
-          <div class="auto-counts">${[10, 25, 50, 100].map((n) => `<button type="button" data-count="${n}">${n}</button>`).join('')}</div>
-          <label class="auto-opt"><input id="auto-skip" type="checkbox" checked /> Skip screens (feature cards close after a short time)</label>
-          <label class="auto-opt"><input id="auto-stop-feature" type="checkbox" /> Stop when a feature is won</label>
-        </div>
-      </div>
       <div id="modes" class="modes" hidden></div>
       <div id="buys" class="buys"></div>
+      <div class="spin-row">
+        <button id="bet-down" class="round-btn" type="button" aria-label="Lower bet">−</button>
+        <button id="btn-spin" class="spin" type="button" aria-label="Spin"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17a16 16 0 0 0-28.6 1.5M10 31a16 16 0 0 0 28.6-1.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M39.5 7.5v10h-10M8.5 40.5v-10h10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Spin</span></button>
+        <button id="bet-up" class="round-btn" type="button" aria-label="Raise bet">+</button>
       </div>
+      <nav class="bottombar" aria-label="Game controls">
+        <button id="bb-rules" type="button" aria-label="Rules" title="Rules"><b>i</b><span>Info</span></button>
+        <button id="btn-auto" type="button" aria-label="Autoplay" title="Autoplay"><b>⟳</b><span id="auto-label">Auto</span></button>
+        <button id="bb-speed" type="button" aria-label="Speed" title="Speed"><b id="speed-icon">»</b><span id="speed-label">Normal</span></button>
+        <button id="bb-bet" type="button" aria-label="Choose bet" title="Choose bet"><b>🪙</b><span>Bet</span></button>
+        <button id="bb-menu" type="button" aria-label="Menu" title="Menu"><b>☰</b><span>Menu</span></button>
+      </nav>
+      <div class="credit-line"><span>COINS <b id="credit">0.00</b></span><span>BET <b id="credit-bet">0.00</b></span></div>
     </aside>
   </main>
-  <p class="fine game-fine">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</p>
+  <p class="fine game-fine"><span class="long">For entertainment only. Coins are free, have no cash value and can't be bought or cashed out. Progress is saved in this browser.</span><span class="short">For entertainment only · free coins, no cash value</span></p>
   <div id="splash" class="splash" role="status" aria-label="Loading ${esc(G.name)}">
     <div class="splash-inner">
       <div id="splash-mascot" class="splash-mascot"></div>
@@ -122,13 +121,44 @@
   <div id="announce" class="announce" hidden></div>
   <div id="banner" class="banner" hidden></div>
   <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <div id="coins" class="coin-layer" aria-hidden="true"></div>
   <div id="fx" class="fx" aria-hidden="true"></div>
   <dialog id="rules" class="sheet"><form method="dialog"><button class="close" aria-label="Close">✕</button></form><div id="rules-body"></div></dialog>
   <dialog id="history" class="sheet"><form method="dialog"><button class="close" aria-label="Close">✕</button></form><div id="history-body"></div></dialog>
-  <dialog id="confirm" class="modal"><form method="dialog">
-    <div id="confirm-icon" class="modal-icon"></div><h2 id="confirm-title"></h2><p id="confirm-text"></p>
-    <div class="modal-cost"><span>Cost</span><b id="confirm-cost"></b></div>
-    <div class="modal-actions"><button value="cancel" class="btn ghost">Cancel</button><button value="ok" id="confirm-ok" class="btn primary">Buy</button></div>
+  <dialog id="confirm" class="modal buy-modal"><form method="dialog">
+    <div id="confirm-icon" class="modal-icon"></div><h2 id="confirm-title"></h2>
+    <div class="cost-plate"><span>Cost</span><b id="confirm-cost"></b></div>
+    <p id="confirm-text"></p>
+    <div class="modal-actions"><button value="cancel" class="btn btn-cancel">Cancel</button><button value="ok" id="confirm-ok" class="btn btn-start">Start</button></div>
+  </form></dialog>
+  <dialog id="autoplay" class="modal auto-modal"><form method="dialog">
+    <button class="close" value="cancel" aria-label="Close">✕</button>
+    <h2>Autoplay settings</h2>
+    <div class="auto-toggles">
+      <label class="tick"><input id="auto-turbo" type="checkbox" /><i></i><span>Turbo<br />spin</span></label>
+      <label class="tick"><input id="auto-quick" type="checkbox" /><i></i><span>Quick<br />spin</span></label>
+      <label class="tick"><input id="auto-skip" type="checkbox" checked /><i></i><span>Skip<br />screens</span></label>
+    </div>
+    <div class="auto-count-title">Number of autospins</div>
+    <div class="auto-slider"><input id="auto-range" type="range" min="0" max="8" step="1" value="5" aria-label="Number of autospins" /><b id="auto-n">100</b></div>
+    <label class="tick wide"><input id="auto-stop-feature" type="checkbox" /><i></i><span>Stop when a feature is won</span></label>
+    <button id="auto-start" value="start" class="btn btn-start big">Start autoplay (100)</button>
+  </form></dialog>
+  <dialog id="bet-picker" class="modal bet-modal"><form method="dialog">
+    <button class="close" value="cancel" aria-label="Close">✕</button>
+    <h2>Choose your bet</h2>
+    <div id="bet-grid" class="bet-grid"></div>
+  </form></dialog>
+  <dialog id="menu" class="modal menu-modal"><form method="dialog">
+    <button class="close" value="cancel" aria-label="Close">✕</button>
+    <h2>Menu</h2>
+    <div class="menu-grid">
+      <button type="button" id="m-sound"></button>
+      <button type="button" id="m-music"></button>
+      <button type="button" id="m-history">≡ History</button>
+      <button type="button" id="m-rules">i Rules</button>
+      <a href="index.html">← Lobby</a>
+    </div>
   </form></dialog>`;
   const board = $('board');
 
@@ -334,6 +364,8 @@
   function updateHUD() {
     $('balance').textContent = fmt(Wallet.balance());
     $('bet').textContent = fmt(G.bets[st.betIndex]);
+    $('credit').textContent = fmt(Wallet.balance());
+    $('credit-bet').textContent = fmt(spinCost());
     $('cost-line').textContent = st.ante && G.ante ? `${G.ante.name} on · spin costs ${fmt(spinCost())}` : '';
     const idle = !st.busy && !st.session;
     $('btn-spin').disabled = !idle;
@@ -343,15 +375,21 @@
     sb.textContent = st.sound ? '🔊' : '🔇'; sb.title = sb.ariaLabel = 'Sound ' + (st.sound ? 'on' : 'off'); sb.setAttribute('aria-pressed', st.sound);
     mb.textContent = '♫'; mb.classList.toggle('off', !st.music); mb.title = mb.ariaLabel = 'Music ' + (st.music ? 'on' : 'off'); mb.setAttribute('aria-pressed', st.music);
     sp.textContent = SPEEDS[st.speed].name; sp.title = 'Speed';
+    $('speed-label').textContent = SPEEDS[st.speed].name;
+    $('speed-icon').textContent = ['»', '»»', '⚡'][st.speed];
+    $('bb-speed').classList.toggle('on', st.speed > 0);
+    $('m-sound').textContent = (st.sound ? '🔊 Sound on' : '🔇 Sound off');
+    $('m-music').textContent = (st.music ? '♫ Music on' : '♫ Music off');
+    $('bb-bet').disabled = !idle;
     document.documentElement.style.setProperty('--speed', speed());
     // buys + ante
     const c = ctx();
     const buys = G.buys(c);
     const buyHtml = buys.map((b) => {
       const off = st.ante ? `Off while ${G.ante.name} is on` : b.disabled || '';
-      return `<button class="buy${b.super || b.id === 'super' || b.id === 'premium' ? ' super' : ''}" type="button" data-buy="${b.id}" ${!idle || off ? 'disabled' : ''}>${esc(b.label)}<small>${off ? esc(off) : fmt(b.cost * G.bets[st.betIndex])}</small></button>`;
+      return `<button class="buy${b.super || b.id === 'super' || b.id === 'premium' ? ' super' : ''}" type="button" data-buy="${b.id}" ${!idle || off ? 'disabled' : ''}><span>${esc(b.label)}</span><small>${off ? esc(off) : fmt(b.cost * G.bets[st.betIndex])}</small></button>`;
     }).join('');
-    const anteHtml = G.ante ? `<button id="btn-ante" class="ante" type="button" aria-pressed="${st.ante}" ${idle ? '' : 'disabled'}>${esc(G.ante.name)}<small>${st.ante ? 'On' : 'Off'} · ${esc(G.ante.desc)}</small></button>` : '';
+    const anteHtml = G.ante ? `<button id="btn-ante" class="ante" type="button" aria-pressed="${st.ante}" ${idle ? '' : 'disabled'}><span>${esc(G.ante.name)} · bet ${fmt(K.round2(G.bets[st.betIndex] * G.ante.cost))}</span><small>${st.ante ? 'ON' : 'OFF'}</small><em>${esc(G.ante.desc)}</em></button>` : '';
     $('buys').innerHTML = anteHtml + buyHtml;
     if (G.modes) {
       $('modes').hidden = false;
@@ -359,7 +397,7 @@
     }
     const auto = $('btn-auto');
     auto.classList.toggle('running', autoOn());
-    auto.textContent = autoOn() ? (st.auto.stop ? 'Stopping…' : `Stop autoplay (${st.auto.left})`) : 'Autoplay';
+    $('auto-label').textContent = autoOn() ? (st.auto.stop ? 'Stopping' : `Stop ${st.auto.left}`) : 'Auto';
     auto.disabled = autoOn() ? st.auto.stop : !idle;
     board.classList.toggle('in-feature', !!st.session);
     $('win-label').textContent = st.session ? 'Feature Win' : 'Win';
@@ -590,21 +628,34 @@
     st.history.unshift({ at: Date.now(), type, bet: betAmount, cost, win });
     st.history = st.history.slice(0, 40);
   }
-  // 3D coins tumbling down the screen
-  function coinRain(n) {
-    const box = $('confetti');
-    for (let i = 0; i < n; i++) {
+  // 3D gold coins: a fountain from the reels that falls with gravity, each coin flipping as it flies
+  function coinRain(n, from) {
+    const layer = $('coins');
+    const r = (from || board).getBoundingClientRect();
+    const ox = r.left + r.width / 2, oy = r.top + r.height * 0.55;
+    const H = innerHeight, W = innerWidth;
+    const count = Math.min(n, W < 500 ? 34 : 60);
+    for (let i = 0; i < count; i++) {
       const c = document.createElement('i');
-      c.className = 'coin3d';
-      c.textContent = '🪙';
-      c.style.left = Math.random() * 100 + 'vw';
-      c.style.setProperty('--t', 1.6 + Math.random() * 1.6 + 's');
-      c.style.setProperty('--delay', Math.random() * 0.9 + 's');
-      c.style.setProperty('--dx', (Math.random() - 0.5) * 160 + 'px');
-      c.style.setProperty('--s', 0.7 + Math.random() * 0.8);
-      box.appendChild(c);
+      c.className = 'coin';
+      const size = 22 + Math.random() * 18;
+      c.style.width = c.style.height = size + 'px';
+      layer.appendChild(c);
+      const vx = (Math.random() - 0.5) * W * 0.9;         // px/s sideways
+      const vy = -(H * 0.9 + Math.random() * H * 0.6);     // px/s upwards
+      const g = H * 2.4;                                   // gravity px/s²
+      const T = (-vy + Math.sqrt(vy * vy + 2 * g * (H - oy + 80))) / g; // time to leave the bottom
+      const frames = [];
+      const steps = 14;
+      const flips = 2 + Math.random() * 4;
+      for (let k = 0; k <= steps; k++) {
+        const t = (T * k) / steps;
+        frames.push({ transform: `translate(${(ox + vx * t - size / 2).toFixed(1)}px, ${(oy + vy * t + 0.5 * g * t * t - size / 2).toFixed(1)}px) rotateY(${(k / steps) * flips * 360}deg) rotateZ(${(k / steps) * 90 * Math.sign(vx)}deg)` });
+      }
+      const a = c.animate(frames, { duration: T * 1000, delay: Math.random() * 450, easing: 'linear', fill: 'both' });
+      a.onfinish = () => c.remove();
+      setTimeout(() => c.remove(), T * 1000 + 1200);
     }
-    setTimeout(() => box.querySelectorAll('.coin3d').forEach((c) => c.remove()), 4200);
   }
   async function bigWin(win, b) {
     const x = win / b;
@@ -775,7 +826,6 @@
   }
   function startAutoplay(n) {
     if (st.busy || st.session) return;
-    $('auto-menu').hidden = true;
     st.auto = { left: n, stop: false, skip: $('auto-skip').checked, stopOnFeature: $('auto-stop-feature').checked };
     guarded(async () => {
       try {
@@ -794,9 +844,9 @@
     const dlg = $('confirm');
     $('confirm-icon').textContent = b.icon || '🎁';
     $('confirm-title').textContent = b.label + '?';
-    $('confirm-text').textContent = b.desc;
+    $('confirm-text').textContent = `${b.desc} Tap Start to begin at your current bet of ${fmt(G.bets[st.betIndex])}.`;
     $('confirm-cost').textContent = fmt(cost);
-    $('confirm-ok').textContent = 'Buy for ' + fmt(cost);
+    $('confirm-ok').textContent = 'Start';
     dlg.returnValue = '';
     dlg.showModal();
     return new Promise((res) => {
@@ -830,7 +880,7 @@
     $('rules-body').innerHTML = `<h2>${esc(G.name)} — Rules</h2>${G.rules(fmt, G.bets[st.betIndex], ctx())}
       <h3>Controls</h3><ul>
       <li><b>Bet −/+</b> changes the total bet (${G.bets.map(fmt).join(', ')}).</li>
-      <li><b>Speed</b> cycles Normal, Quick and Turbo. <b>Autoplay</b> plays 10–100 spins; click again to stop.</li>
+      <li><b>Speed</b> cycles Normal, Quick and Turbo. <b>Auto</b> opens the autoplay settings (10–1,000 spins, turbo/quick, skip screens); tap it again to stop. <b>Bet</b> lists every bet size.</li>
       <li><b>Sound</b> and <b>Music</b> switch effects and background music. Space starts a spin.</li>
       <li>Buys always ask you to confirm the cost first. Everyone starts with ${fmt(Wallet.START)} free coins; when you run low (under ${Wallet.LOW} coins), tap <b>+</b> next to your coins to watch an ad for more.</li>
       <li>Your settings, history, ${G.baseHud ? 'meters, ' : ''}and any unfinished feature are saved in this browser.</li></ul>
@@ -870,14 +920,54 @@
   $('btn-sound').addEventListener('click', () => { st.sound = !st.sound; updateHUD(); });
   $('btn-music').addEventListener('click', () => { st.music = !st.music; if (st.music) startMusic(); else stopMusic(); updateHUD(); });
   $('btn-speed').addEventListener('click', () => { st.speed = (st.speed + 1) % SPEEDS.length; updateHUD(); });
+  const AUTO_COUNTS = [10, 20, 30, 50, 70, 100, 200, 500, 1000];
+  const autoN = () => AUTO_COUNTS[Number($('auto-range').value)];
+  function paintAuto() {
+    $('auto-n').textContent = autoN();
+    $('auto-start').textContent = `Start autoplay (${autoN()})`;
+    $('auto-range').style.setProperty('--p', (Number($('auto-range').value) / 8) * 100 + '%');
+  }
   $('btn-auto').addEventListener('click', () => {
     if (autoOn()) { st.auto.stop = true; updateHUD(); return; }
-    const m = $('auto-menu');
-    m.hidden = !m.hidden;
-    $('btn-auto').setAttribute('aria-expanded', String(!m.hidden));
+    if (st.busy || st.session) return;
+    $('auto-turbo').checked = st.speed === 2;
+    $('auto-quick').checked = st.speed === 1;
+    paintAuto();
+    $('autoplay').showModal();
   });
-  document.querySelectorAll('#auto-menu [data-count]').forEach((b) => b.addEventListener('click', () => startAutoplay(Number(b.dataset.count))));
-  document.addEventListener('click', (e) => { if (!$('auto-menu').hidden && !e.target.closest('.auto-wrap')) $('auto-menu').hidden = true; });
+  $('auto-range').addEventListener('input', paintAuto);
+  $('auto-turbo').addEventListener('change', (e) => { if (e.target.checked) $('auto-quick').checked = false; });
+  $('auto-quick').addEventListener('change', (e) => { if (e.target.checked) $('auto-turbo').checked = false; });
+  $('auto-start').addEventListener('click', (e) => {
+    e.preventDefault();
+    st.speed = $('auto-turbo').checked ? 2 : $('auto-quick').checked ? 1 : 0;
+    $('autoplay').close();
+    updateHUD();
+    startAutoplay(autoN());
+  });
+  // bet picker, menu, bottom bar
+  $('bb-rules').addEventListener('click', openRules);
+  $('bb-speed').addEventListener('click', () => { st.speed = (st.speed + 1) % SPEEDS.length; updateHUD(); });
+  $('bb-bet').addEventListener('click', () => {
+    if (st.busy || st.session) return;
+    $('bet-grid').innerHTML = G.bets.map((v, i) => `<button type="button" data-bi="${i}" aria-pressed="${i === st.betIndex}">${fmt(v)}</button>`).join('');
+    $('bet-picker').showModal();
+  });
+  $('bet-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-bi]');
+    if (!b) return;
+    st.betIndex = Number(b.dataset.bi);
+    $('bet-picker').close();
+    updateHUD();
+    SFX.click && SFX.click();
+  });
+  $('bb-menu').addEventListener('click', () => { updateHUD(); $('menu').showModal(); });
+  $('m-sound').addEventListener('click', () => { st.sound = !st.sound; updateHUD(); });
+  $('m-music').addEventListener('click', () => { st.music = !st.music; if (st.music) startMusic(); else stopMusic(); updateHUD(); });
+  $('m-history').addEventListener('click', () => { $('menu').close(); openHistory(); });
+  $('m-rules').addEventListener('click', () => { $('menu').close(); openRules(); });
+  // tap outside a window to close it
+  document.querySelectorAll('dialog.modal:not(#confirm), dialog.sheet').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !st.busy && !st.session && $('announce').hidden && !document.querySelector('dialog[open]') && e.target === document.body) { e.preventDefault(); spin(); }
   });
@@ -899,5 +989,5 @@
     updateHUD();
     guarded(() => runFeature(true));
   }
-  window.__arcade = { st, G, playEvents, ctx, announceRetrigger, announceFeature };
+  window.__arcade = { st, G, playEvents, ctx, announceRetrigger, announceFeature, coinRain };
 })();
