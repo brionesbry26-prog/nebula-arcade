@@ -1,0 +1,13 @@
+{
+  "appId": "com.nebulaarcade.games",
+  "appName": "Nebula Arcade",
+  "webDir": "www",
+  "backgroundColor": "#0b0d12",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "plugins": {
+    "StatusBar": { "overlaysWebView": false, "style": "DARK", "backgroundColor": "#0b0d12" }
+  }
+}

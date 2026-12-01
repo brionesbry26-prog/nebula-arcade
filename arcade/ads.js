@@ -10,8 +10,15 @@
  */
 (function () {
   'use strict';
+  // In the Android app (Capacitor) the AdMob plugin is present, so real rewarded videos are used there.
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const ADMOB = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
   const CONFIG = {
-    provider: 'demo', // 'demo' until a real ad network is connected
+    provider: ADMOB ? 'admob' : 'demo', // website: demo placeholder; Android app: AdMob
+    // AdMob rewarded ad unit. This is Google's TEST unit (always shows test ads, safe to tap).
+    // Replace with your own unit ID from AdMob and set testing: false before publishing.
+    admobRewardedId: 'ca-app-pub-3940256099942544/5224354917',
+    testing: true,
     reward: 5000, // coins per completed ad
     dailyLimit: 20, // completed ads per day
     cooldownSec: 20, // wait between ads
@@ -76,13 +83,85 @@
     });
   }
 
+  // ---------- AdMob (Android app) ----------
+  let admobReady = null;
+  function admobInit() {
+    if (!admobReady) {
+      admobReady = (async () => {
+        await ADMOB.initialize({ initializeForTesting: CONFIG.testing });
+        // Google's consent form (EU/UK); shows only where it is required
+        try {
+          let info = await ADMOB.requestConsentInfo();
+          if (info.isConsentFormAvailable && info.status === 'REQUIRED') info = await ADMOB.showConsentForm();
+        } catch (e) { /* consent service unavailable: ads may be limited */ }
+      })().catch((e) => { admobReady = null; throw e; });
+    }
+    return admobReady;
+  }
+  // keep one ad loaded ahead of time so the button opens it straight away
+  let prepared = null;
+  function preload() {
+    if (!prepared) {
+      prepared = admobInit()
+        .then(() => ADMOB.prepareRewardVideoAd({ adId: CONFIG.admobRewardedId, isTesting: CONFIG.testing, npa: !personalised() }))
+        .catch((e) => { prepared = null; throw e; });
+    }
+    return prepared;
+  }
+  function loadingOverlay() {
+    // a <dialog> so it sits above the "Get more coins" window
+    const o = document.createElement('dialog');
+    o.setAttribute('aria-label', 'Loading ad');
+    o.style.cssText = 'border:0;padding:0;margin:auto;width:100vw;height:100dvh;max-width:100vw;max-height:100vh;background:rgba(5,6,10,.78);color:#fff;font:700 15px system-ui';
+    o.innerHTML = '<div style="height:100%;display:grid;place-items:center"><div style="display:grid;justify-items:center;gap:12px"><i style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:ad-spin .8s linear infinite"></i>Loading ad…</div></div><style>@keyframes ad-spin{to{transform:rotate(360deg)}}</style>';
+    o.addEventListener('cancel', (e) => e.preventDefault());
+    document.body.appendChild(o);
+    o.showModal();
+    return { remove() { if (o.open) o.close(); o.remove(); } };
+  }
+  function showAdmob() {
+    return new Promise(async (resolve) => {
+      let earned = false, settled = false;
+      const handles = [];
+      const overlay = loadingOverlay();
+      const done = (v) => {
+        if (settled) return;
+        settled = true;
+        overlay.remove();
+        handles.forEach((h) => h.remove && h.remove());
+        resolve(v);
+        prepared = null;
+        setTimeout(() => preload().catch(() => {}), 1500); // get the next one ready
+      };
+      try {
+        handles.push(await ADMOB.addListener('onRewardedVideoAdReward', () => { earned = true; }));
+        handles.push(await ADMOB.addListener('onRewardedVideoAdShowed', () => overlay.remove()));
+        handles.push(await ADMOB.addListener('onRewardedVideoAdDismissed', () => done(earned)));
+        handles.push(await ADMOB.addListener('onRewardedVideoAdFailedToShow', () => { noAd(); done(false); }));
+        await Promise.race([preload(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 30000))]);
+        await ADMOB.showRewardVideoAd();
+      } catch (e) {
+        noAd();
+        done(false);
+      }
+    });
+  }
+  function noAd() {
+    const t = document.createElement('div');
+    t.className = 'ad-toast';
+    t.textContent = 'No ad available right now. Check your connection and try again in a minute.';
+    t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:12px;background:#1f2533;color:#fff;font:600 13px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
   /** Show a rewarded ad. Resolves with the coins earned (0 if skipped or not allowed). */
   async function showRewarded() {
     const s = status();
     if (!s.ok) return 0;
     let earned = false;
-    if (CONFIG.provider === 'demo') earned = await showDemo();
-    // else: call the real ad network's rewarded ad here and set `earned` when it reports a completed view
+    if (CONFIG.provider === 'admob') earned = await showAdmob();
+    else earned = await showDemo();
     if (!earned) return 0;
     const d = load();
     d.count += 1;
@@ -91,5 +170,10 @@
     return CONFIG.reward;
   }
 
+  // warm up: start AdMob, and load an ad early if the player is running low on coins
+  if (ADMOB) {
+    admobInit().catch(() => {});
+    setTimeout(() => { if (window.Wallet && Wallet.balance() < 1000) preload().catch(() => {}); }, 3000);
+  }
   window.ArcadeAds = { CONFIG, status, showRewarded };
 })();

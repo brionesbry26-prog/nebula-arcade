@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nebula Arcade</string>
+    <string name="title_activity_main">Nebula Arcade</string>
+    <string name="package_name">com.nebulaarcade.games</string>
+    <string name="custom_url_scheme">com.nebulaarcade.games</string>
+    <!-- Google's sample AdMob IDs (test ads only). Put your real IDs here before publishing. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>
